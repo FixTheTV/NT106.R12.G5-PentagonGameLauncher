@@ -15,7 +15,8 @@ public partial class LauncherForm : Form
     {
         InitializeComponent();
         _username = username;
-        lblUsername.Text = $"Xin chào, {_username}";
+        lblUsername.Text = _username;
+        lblUsername.AutoEllipsis = true;
     }
 
     private void btnHome_Click(object? sender, EventArgs e) =>
@@ -24,8 +25,19 @@ public partial class LauncherForm : Form
     private void btnQuick_Click(object? sender, EventArgs e) =>
         MessageBox.Show(this, "Giao diện Chơi nhanh sẽ kết nối module gameplay của nhóm.", "Chơi nhanh");
 
-    private void btnRooms_Click(object? sender, EventArgs e) =>
-        MessageBox.Show(this, "Giao diện Phòng chơi sẽ kết nối module phòng của nhóm.", "Phòng chơi");
+    private void btnRooms_Click(object? sender, EventArgs e)
+    {
+        using var form = new JoinRoomForm(_username);
+        form.ShowDialog(this);
+    }
+
+    private void BtnCreateRoomClick(object? sender, EventArgs e)
+    {
+        using var form = new LobbyForm(_username);
+        form.ShowDialog(this);
+    }
+
+    private void lblBuild_Click(object sender, EventArgs e) { }
 
     private void btnLeaderboard_Click(object? sender, EventArgs e) =>
         MessageBox.Show(this, "Bảng xếp hạng sẽ được bổ sung khi có API gameplay.", "Xếp hạng");

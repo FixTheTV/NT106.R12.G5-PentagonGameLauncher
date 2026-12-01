@@ -30,8 +30,10 @@ public class NeonButton : Button
     {
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        SetStyle(ControlStyles.SupportsTransparentBackColor, true);
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
+        UseVisualStyleBackColor = false;
         BackColor = Color.FromArgb(119, 82, 246);
         ForeColor = Color.FromArgb(246, 245, 255);
         Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
@@ -43,8 +45,18 @@ public class NeonButton : Button
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hovered = false; Invalidate(); }
     protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Invalidate(); }
 
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        // Paint the rounded button's outer corners against its parent.
+        // No reflection, resources, or design-mode-only runtime dependencies.
+        using var brush = new SolidBrush(Parent?.BackColor ?? Color.FromArgb(16, 16, 44));
+        e.Graphics.FillRectangle(brush, ClientRectangle);
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (Width < 4 || Height < 4) return;
+        OnPaintBackground(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         Rectangle rect = new(1, 1, Math.Max(1, Width - 3), Math.Max(1, Height - 3));
         using var path = Rounded(rect, _cornerRadius);
@@ -72,7 +84,8 @@ public class NeonButton : Button
     {
         var p = new GraphicsPath();
         if (r.Width <= 0 || r.Height <= 0) return p;
-        int d = Math.Max(2, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
+        int d = Math.Min(Math.Max(2, radius * 2), Math.Min(r.Width, r.Height));
+        if (d < 2) { p.AddRectangle(r); return p; }
         p.AddArc(r.X, r.Y, d, d, 180, 90);
         p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
         p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);

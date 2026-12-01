@@ -40,6 +40,7 @@ public class CaroLogo : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
+        if (Width < 10 || Height < 10) return;
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         float side = Math.Max(1f, Math.Min(Width, Height) - 8f);

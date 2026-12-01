@@ -1,3 +1,4 @@
+#nullable disable
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,12 +9,12 @@ namespace PentagonLauncher.Launcher.Forms;
 public partial class ResultForm
 {
     private System.ComponentModel.IContainer components = null;
-    private GlassPanel resultPanel = null!;
-    private GlassPanel iconPanel = null!;
-    private Label lblIcon = null!;
-    private Label lblHeadline = null!;
-    private Label lblMessage = null!;
-    private NeonButton btnAction = null!;
+    private PentagonLauncher.Launcher.Controls.GlassPanel resultPanel;
+    private PentagonLauncher.Launcher.Controls.GlassPanel iconPanel;
+    private Label lblIcon;
+    private Label lblHeadline;
+    private Label lblMessage;
+    private PentagonLauncher.Launcher.Controls.NeonButton btnAction;
 
     protected override void Dispose(bool disposing)
     {
@@ -24,14 +25,14 @@ public partial class ResultForm
     private void InitializeComponent()
     {
         this.SuspendLayout();
-        this.resultPanel = new GlassPanel();
-        this.iconPanel = new GlassPanel();
+        this.resultPanel = new PentagonLauncher.Launcher.Controls.GlassPanel();
+        this.iconPanel = new PentagonLauncher.Launcher.Controls.GlassPanel();
         this.lblIcon = new Label();
         this.lblHeadline = new Label();
         this.lblMessage = new Label();
-        this.btnAction = new NeonButton();
+        this.btnAction = new PentagonLauncher.Launcher.Controls.NeonButton();
 
-        // resultPanel: editable from Visual Studio Designer.
+
         this.resultPanel.Name = "resultPanel";
         this.resultPanel.Location = new Point(48, 45);
         this.resultPanel.Size = new Size(524, 355);
@@ -40,7 +41,7 @@ public partial class ResultForm
         this.resultPanel.BorderColor = Color.FromArgb(100, 86, 159);
         this.resultPanel.CornerRadius = 20;
 
-        // iconPanel: editable from Visual Studio Designer.
+
         this.iconPanel.Name = "iconPanel";
         this.iconPanel.Location = new Point(224, 25);
         this.iconPanel.Size = new Size(76, 76);
@@ -49,7 +50,7 @@ public partial class ResultForm
         this.iconPanel.BorderColor = Color.FromArgb(66, 201, 154);
         this.iconPanel.CornerRadius = 38;
 
-        // lblIcon: editable from Visual Studio Designer.
+
         this.lblIcon.Name = "lblIcon";
         this.lblIcon.Location = new Point(8, 8);
         this.lblIcon.Size = new Size(58, 58);
@@ -61,7 +62,7 @@ public partial class ResultForm
         this.lblIcon.ForeColor = Color.FromArgb(116, 236, 182);
         this.lblIcon.TextAlign = ContentAlignment.MiddleCenter;
 
-        // lblHeadline: editable from Visual Studio Designer.
+
         this.lblHeadline.Name = "lblHeadline";
         this.lblHeadline.Location = new Point(32, 122);
         this.lblHeadline.Size = new Size(460, 45);
@@ -73,7 +74,7 @@ public partial class ResultForm
         this.lblHeadline.ForeColor = Color.FromArgb(246, 244, 255);
         this.lblHeadline.TextAlign = ContentAlignment.MiddleCenter;
 
-        // lblMessage: editable from Visual Studio Designer.
+
         this.lblMessage.Name = "lblMessage";
         this.lblMessage.Location = new Point(45, 188);
         this.lblMessage.Size = new Size(434, 60);
@@ -85,7 +86,7 @@ public partial class ResultForm
         this.lblMessage.ForeColor = Color.FromArgb(170, 168, 205);
         this.lblMessage.TextAlign = ContentAlignment.MiddleCenter;
 
-        // btnAction: editable from Visual Studio Designer.
+
         this.btnAction.Name = "btnAction";
         this.btnAction.Location = new Point(105, 273);
         this.btnAction.Size = new Size(314, 51);

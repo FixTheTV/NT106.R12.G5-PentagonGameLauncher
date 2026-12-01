@@ -36,6 +36,7 @@ public class GlassPanel : Panel
 
     protected override void OnPaintBackground(PaintEventArgs e)
     {
+        if (Width < 4 || Height < 4) { base.OnPaintBackground(e); return; }
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         using (var back = new SolidBrush(Parent?.BackColor ?? Color.FromArgb(12, 14, 30)))
             e.Graphics.FillRectangle(back, ClientRectangle);
@@ -48,6 +49,7 @@ public class GlassPanel : Panel
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
+        if (Width < 4 || Height < 4) return;
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         var rect = new Rectangle(1, 1, Math.Max(1, Width - 3), Math.Max(1, Height - 3));
         using var path = NeonButton.Rounded(rect, CornerRadius);

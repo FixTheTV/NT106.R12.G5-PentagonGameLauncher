@@ -1,3 +1,4 @@
+#nullable disable
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,22 +9,22 @@ namespace PentagonLauncher.Launcher.Forms;
 public partial class AccountForm
 {
     private System.ComponentModel.IContainer components = null;
-    private CaroLogo logoBrand = null!;
-    private Label brandName = null!;
-    private Label brandSub = null!;
-    private GlassPanel cardMain = null!;
-    private Label lblTitle = null!;
-    private CaroLogo logoAvatar = null!;
-    private Label lblWelcome = null!;
-    private Label lblUsername = null!;
-    private GlassPanel divider = null!;
-    private GlassPanel infoPanel = null!;
-    private Label lblEmailHeader = null!;
-    private Label lblEmail = null!;
-    private GlassPanel infoDivider = null!;
-    private Label lblDateHeader = null!;
-    private Label lblCreated = null!;
-    private NeonButton btnBack = null!;
+    private PentagonLauncher.Launcher.Controls.CaroLogo logoBrand;
+    private Label brandName;
+    private Label brandSub;
+    private PentagonLauncher.Launcher.Controls.GlassPanel cardMain;
+    private Label lblTitle;
+    private PentagonLauncher.Launcher.Controls.CaroLogo logoAvatar;
+    private Label lblWelcome;
+    private Label lblUsername;
+    private PentagonLauncher.Launcher.Controls.GlassPanel divider;
+    private PentagonLauncher.Launcher.Controls.GlassPanel infoPanel;
+    private Label lblEmailHeader;
+    private Label lblEmail;
+    private PentagonLauncher.Launcher.Controls.GlassPanel infoDivider;
+    private Label lblDateHeader;
+    private Label lblCreated;
+    private PentagonLauncher.Launcher.Controls.NeonButton btnBack;
 
     protected override void Dispose(bool disposing)
     {
@@ -33,220 +34,254 @@ public partial class AccountForm
 
     private void InitializeComponent()
     {
-        this.SuspendLayout();
-        this.logoBrand = new CaroLogo();
-        this.brandName = new Label();
-        this.brandSub = new Label();
-        this.cardMain = new GlassPanel();
-        this.lblTitle = new Label();
-        this.logoAvatar = new CaroLogo();
-        this.lblWelcome = new Label();
-        this.lblUsername = new Label();
-        this.divider = new GlassPanel();
-        this.infoPanel = new GlassPanel();
-        this.lblEmailHeader = new Label();
-        this.lblEmail = new Label();
-        this.infoDivider = new GlassPanel();
-        this.lblDateHeader = new Label();
-        this.lblCreated = new Label();
-        this.btnBack = new NeonButton();
-
-        // logoBrand: editable from Visual Studio Designer.
-        this.logoBrand.Name = "logoBrand";
-        this.logoBrand.Location = new Point(151, 22);
-        this.logoBrand.Size = new Size(68, 68);
-
-        // brandName: editable from Visual Studio Designer.
-        this.brandName.Name = "brandName";
-        this.brandName.Location = new Point(236, 27);
-        this.brandName.Size = new Size(365, 38);
-        this.brandName.Text = "Caro Online";
-        this.brandName.AutoSize = false;
-        this.brandName.BackColor = Color.Transparent;
-        this.brandName.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
-        this.brandName.ForeColor = Color.FromArgb(246, 244, 255);
-        this.brandName.TextAlign = ContentAlignment.MiddleLeft;
-        this.brandName.TabStop = false;
-
-        // brandSub: editable from Visual Studio Designer.
-        this.brandSub.Name = "brandSub";
-        this.brandSub.Location = new Point(237, 63);
-        this.brandSub.Size = new Size(420, 23);
-        this.brandSub.Text = "Hồ sơ người chơi của bạn";
-        this.brandSub.AutoSize = false;
-        this.brandSub.BackColor = Color.Transparent;
-        this.brandSub.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
-        this.brandSub.ForeColor = Color.FromArgb(170, 168, 205);
-        this.brandSub.TextAlign = ContentAlignment.MiddleLeft;
-        this.brandSub.TabStop = false;
-
-        // cardMain: editable from Visual Studio Designer.
-        this.cardMain.Name = "cardMain";
-        this.cardMain.Location = new Point(130, 112);
-        this.cardMain.Size = new Size(500, 434);
-        this.cardMain.BackColor = Color.FromArgb(27, 27, 66);
-        this.cardMain.GradientColor = Color.FromArgb(26, 25, 61);
-        this.cardMain.BorderColor = Color.FromArgb(101, 87, 173);
-        this.cardMain.CornerRadius = 20;
-
-        // lblTitle: editable from Visual Studio Designer.
-        this.lblTitle.Name = "lblTitle";
-        this.lblTitle.Location = new Point(35, 24);
-        this.lblTitle.Size = new Size(430, 50);
-        this.lblTitle.Text = "Thông tin tài khoản";
-        this.lblTitle.AutoSize = false;
-        this.lblTitle.BackColor = Color.Transparent;
-        this.lblTitle.Font = new Font("Segoe UI", 21.5F, FontStyle.Bold);
-        this.lblTitle.ForeColor = Color.FromArgb(246, 244, 255);
-        this.lblTitle.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblTitle.TabStop = false;
-
-        // logoAvatar: editable from Visual Studio Designer.
-        this.logoAvatar.Name = "logoAvatar";
-        this.logoAvatar.Location = new Point(35, 87);
-        this.logoAvatar.Size = new Size(92, 92);
-
-        // lblWelcome: editable from Visual Studio Designer.
-        this.lblWelcome.Name = "lblWelcome";
-        this.lblWelcome.Location = new Point(150, 98);
-        this.lblWelcome.Size = new Size(308, 23);
-        this.lblWelcome.Text = "NGƯỜI CHƠI CARO";
-        this.lblWelcome.AutoSize = false;
-        this.lblWelcome.BackColor = Color.Transparent;
-        this.lblWelcome.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        this.lblWelcome.ForeColor = Color.FromArgb(64, 217, 255);
-        this.lblWelcome.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblWelcome.TabStop = false;
-
-        // lblUsername: editable from Visual Studio Designer.
-        this.lblUsername.Name = "lblUsername";
-        this.lblUsername.Location = new Point(149, 125);
-        this.lblUsername.Size = new Size(306, 48);
-        this.lblUsername.Text = "demo";
-        this.lblUsername.AutoSize = false;
-        this.lblUsername.BackColor = Color.Transparent;
-        this.lblUsername.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
-        this.lblUsername.ForeColor = Color.FromArgb(246, 244, 255);
-        this.lblUsername.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblUsername.TabStop = false;
-
-        // divider: editable from Visual Studio Designer.
-        this.divider.Name = "divider";
-        this.divider.Location = new Point(35, 194);
-        this.divider.Size = new Size(430, 2);
-        this.divider.BackColor = Color.FromArgb(76, 70, 128);
-        this.divider.GradientColor = Color.FromArgb(76, 70, 128);
-        this.divider.BorderColor = Color.FromArgb(76, 70, 128);
-        this.divider.CornerRadius = 2;
-
-        // infoPanel: editable from Visual Studio Designer.
-        this.infoPanel.Name = "infoPanel";
-        this.infoPanel.Location = new Point(35, 212);
-        this.infoPanel.Size = new Size(430, 122);
-        this.infoPanel.BackColor = Color.FromArgb(23, 23, 57);
-        this.infoPanel.GradientColor = Color.FromArgb(23, 23, 57);
-        this.infoPanel.BorderColor = Color.FromArgb(65, 65, 117);
-        this.infoPanel.CornerRadius = 13;
-
-        // lblEmailHeader: editable from Visual Studio Designer.
-        this.lblEmailHeader.Name = "lblEmailHeader";
-        this.lblEmailHeader.Location = new Point(20, 16);
-        this.lblEmailHeader.Size = new Size(108, 27);
-        this.lblEmailHeader.Text = "EMAIL";
-        this.lblEmailHeader.AutoSize = false;
-        this.lblEmailHeader.BackColor = Color.Transparent;
-        this.lblEmailHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        this.lblEmailHeader.ForeColor = Color.FromArgb(170, 168, 205);
-        this.lblEmailHeader.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblEmailHeader.TabStop = false;
-
-        // lblEmail: editable from Visual Studio Designer.
-        this.lblEmail.Name = "lblEmail";
-        this.lblEmail.Location = new Point(129, 13);
-        this.lblEmail.Size = new Size(284, 34);
-        this.lblEmail.Text = "demo@caro.local";
-        this.lblEmail.AutoSize = false;
-        this.lblEmail.BackColor = Color.Transparent;
-        this.lblEmail.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular);
-        this.lblEmail.ForeColor = Color.FromArgb(246, 244, 255);
-        this.lblEmail.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblEmail.AutoEllipsis = true;
-        this.lblEmail.TabStop = false;
-
-        // infoDivider: editable from Visual Studio Designer.
-        this.infoDivider.Name = "infoDivider";
-        this.infoDivider.Location = new Point(20, 60);
-        this.infoDivider.Size = new Size(389, 2);
-        this.infoDivider.BackColor = Color.FromArgb(56, 56, 101);
-        this.infoDivider.GradientColor = Color.FromArgb(56, 56, 101);
-        this.infoDivider.BorderColor = Color.FromArgb(56, 56, 101);
-        this.infoDivider.CornerRadius = 2;
-
-        // lblDateHeader: editable from Visual Studio Designer.
-        this.lblDateHeader.Name = "lblDateHeader";
-        this.lblDateHeader.Location = new Point(20, 76);
-        this.lblDateHeader.Size = new Size(108, 27);
-        this.lblDateHeader.Text = "NGÀY TẠO";
-        this.lblDateHeader.AutoSize = false;
-        this.lblDateHeader.BackColor = Color.Transparent;
-        this.lblDateHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-        this.lblDateHeader.ForeColor = Color.FromArgb(170, 168, 205);
-        this.lblDateHeader.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblDateHeader.TabStop = false;
-
-        // lblCreated: editable from Visual Studio Designer.
-        this.lblCreated.Name = "lblCreated";
-        this.lblCreated.Location = new Point(129, 73);
-        this.lblCreated.Size = new Size(284, 34);
-        this.lblCreated.Text = "—";
-        this.lblCreated.AutoSize = false;
-        this.lblCreated.BackColor = Color.Transparent;
-        this.lblCreated.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular);
-        this.lblCreated.ForeColor = Color.FromArgb(246, 244, 255);
-        this.lblCreated.TextAlign = ContentAlignment.MiddleLeft;
-        this.lblCreated.TabStop = false;
-
-        // btnBack: editable from Visual Studio Designer.
-        this.btnBack.Name = "btnBack";
-        this.btnBack.Location = new Point(35, 357);
-        this.btnBack.Size = new Size(430, 51);
-        this.btnBack.Text = "← Quay lại Launcher";
-        this.btnBack.ForeColor = Color.FromArgb(246, 244, 255);
-        this.btnBack.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        this.btnBack.CornerRadius = 12;
-        this.btnBack.BackColor = Color.FromArgb(49, 190, 235);
-        this.btnBack.GradientColor = Color.FromArgb(146, 86, 237);
-        this.btnBack.BorderColor = Color.FromArgb(173, 141, 255);
-        this.btnBack.TabIndex = 0;
-        this.btnBack.Click += this.btnBack_Click;
-
-        this.Controls.Add(this.logoBrand);
-        this.Controls.Add(this.brandName);
-        this.Controls.Add(this.brandSub);
-        this.Controls.Add(this.cardMain);
-        this.cardMain.Controls.Add(this.lblTitle);
-        this.cardMain.Controls.Add(this.logoAvatar);
-        this.cardMain.Controls.Add(this.lblWelcome);
-        this.cardMain.Controls.Add(this.lblUsername);
-        this.cardMain.Controls.Add(this.divider);
-        this.cardMain.Controls.Add(this.infoPanel);
-        this.infoPanel.Controls.Add(this.lblEmailHeader);
-        this.infoPanel.Controls.Add(this.lblEmail);
-        this.infoPanel.Controls.Add(this.infoDivider);
-        this.infoPanel.Controls.Add(this.lblDateHeader);
-        this.infoPanel.Controls.Add(this.lblCreated);
-        this.cardMain.Controls.Add(this.btnBack);
-
-        this.AutoScaleDimensions = new SizeF(96F, 96F);
-        this.AutoScaleMode = AutoScaleMode.Dpi;
-        this.ClientSize = new Size(760, 594);
-        this.BackColor = Color.FromArgb(16, 16, 44);
-        this.Text = "Caro Online  ·  Thông tin tài khoản";
-        this.Font = new Font("Segoe UI", 10F);
-        this.FormBorderStyle = FormBorderStyle.FixedSingle;
-        this.MaximizeBox = false;
-        this.MinimizeBox = true;
-        this.StartPosition = FormStartPosition.CenterScreen;
-        this.ResumeLayout(false);
+        logoBrand = new CaroLogo();
+        brandName = new Label();
+        brandSub = new Label();
+        cardMain = new GlassPanel();
+        lblTitle = new Label();
+        logoAvatar = new CaroLogo();
+        lblWelcome = new Label();
+        lblUsername = new Label();
+        divider = new GlassPanel();
+        infoPanel = new GlassPanel();
+        lblEmailHeader = new Label();
+        lblEmail = new Label();
+        infoDivider = new GlassPanel();
+        lblDateHeader = new Label();
+        lblCreated = new Label();
+        btnBack = new NeonButton();
+        cardMain.SuspendLayout();
+        infoPanel.SuspendLayout();
+        SuspendLayout();
+        //
+        // logoBrand
+        //
+        logoBrand.BackColor = Color.Transparent;
+        logoBrand.GridColor = Color.FromArgb(103, 109, 206);
+        logoBrand.Location = new Point(151, 22);
+        logoBrand.MinimumSize = new Size(28, 28);
+        logoBrand.Name = "logoBrand";
+        logoBrand.OColor = Color.FromArgb(245, 128, 222);
+        logoBrand.Size = new Size(68, 68);
+        logoBrand.TabIndex = 0;
+        logoBrand.XColor = Color.FromArgb(50, 214, 255);
+        //
+        // brandName
+        //
+        brandName.BackColor = Color.Transparent;
+        brandName.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
+        brandName.ForeColor = Color.FromArgb(246, 244, 255);
+        brandName.Location = new Point(230, 13);
+        brandName.Name = "brandName";
+        brandName.Size = new Size(365, 54);
+        brandName.TabIndex = 1;
+        brandName.Text = "Caro Online";
+        brandName.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // brandSub
+        //
+        brandSub.BackColor = Color.Transparent;
+        brandSub.Font = new Font("Segoe UI", 10F);
+        brandSub.ForeColor = Color.FromArgb(170, 168, 205);
+        brandSub.Location = new Point(239, 67);
+        brandSub.Name = "brandSub";
+        brandSub.Size = new Size(420, 23);
+        brandSub.TabIndex = 2;
+        brandSub.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        brandSub.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // cardMain
+        //
+        cardMain.BackColor = Color.FromArgb(27, 27, 66);
+        cardMain.BorderColor = Color.FromArgb(101, 87, 173);
+        cardMain.Controls.Add(lblTitle);
+        cardMain.Controls.Add(logoAvatar);
+        cardMain.Controls.Add(lblWelcome);
+        cardMain.Controls.Add(lblUsername);
+        cardMain.Controls.Add(divider);
+        cardMain.Controls.Add(infoPanel);
+        cardMain.Controls.Add(btnBack);
+        cardMain.CornerRadius = 20;
+        cardMain.GradientColor = Color.FromArgb(26, 25, 61);
+        cardMain.Location = new Point(130, 112);
+        cardMain.Name = "cardMain";
+        cardMain.Padding = new Padding(1);
+        cardMain.Size = new Size(500, 434);
+        cardMain.TabIndex = 3;
+        //
+        // lblTitle
+        //
+        lblTitle.BackColor = Color.Transparent;
+        lblTitle.Font = new Font("Segoe UI", 21.5F, FontStyle.Bold);
+        lblTitle.ForeColor = Color.FromArgb(246, 244, 255);
+        lblTitle.Location = new Point(35, 24);
+        lblTitle.Name = "lblTitle";
+        lblTitle.Size = new Size(430, 50);
+        lblTitle.TabIndex = 0;
+        lblTitle.Text = "Thông tin tài khoản";
+        lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // logoAvatar
+        //
+        logoAvatar.BackColor = Color.Transparent;
+        logoAvatar.GridColor = Color.FromArgb(103, 109, 206);
+        logoAvatar.Location = new Point(35, 87);
+        logoAvatar.MinimumSize = new Size(28, 28);
+        logoAvatar.Name = "logoAvatar";
+        logoAvatar.OColor = Color.FromArgb(245, 128, 222);
+        logoAvatar.Size = new Size(92, 92);
+        logoAvatar.TabIndex = 1;
+        logoAvatar.XColor = Color.FromArgb(50, 214, 255);
+        //
+        // lblWelcome
+        //
+        lblWelcome.BackColor = Color.Transparent;
+        lblWelcome.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblWelcome.ForeColor = Color.FromArgb(64, 217, 255);
+        lblWelcome.Location = new Point(150, 98);
+        lblWelcome.Name = "lblWelcome";
+        lblWelcome.Size = new Size(308, 23);
+        lblWelcome.TabIndex = 2;
+        lblWelcome.Text = "NGƯỜI CHƠI CARO";
+        lblWelcome.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // lblUsername
+        //
+        lblUsername.BackColor = Color.Transparent;
+        lblUsername.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+        lblUsername.ForeColor = Color.FromArgb(246, 244, 255);
+        lblUsername.Location = new Point(149, 125);
+        lblUsername.Name = "lblUsername";
+        lblUsername.Size = new Size(306, 48);
+        lblUsername.TabIndex = 3;
+        lblUsername.Text = "—";
+        lblUsername.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // divider
+        //
+        divider.BackColor = Color.FromArgb(76, 70, 128);
+        divider.BorderColor = Color.FromArgb(76, 70, 128);
+        divider.CornerRadius = 2;
+        divider.GradientColor = Color.FromArgb(76, 70, 128);
+        divider.Location = new Point(35, 194);
+        divider.Name = "divider";
+        divider.Padding = new Padding(1);
+        divider.Size = new Size(430, 2);
+        divider.TabIndex = 4;
+        //
+        // infoPanel
+        //
+        infoPanel.BackColor = Color.FromArgb(23, 23, 57);
+        infoPanel.BorderColor = Color.FromArgb(65, 65, 117);
+        infoPanel.Controls.Add(lblEmailHeader);
+        infoPanel.Controls.Add(lblEmail);
+        infoPanel.Controls.Add(infoDivider);
+        infoPanel.Controls.Add(lblDateHeader);
+        infoPanel.Controls.Add(lblCreated);
+        infoPanel.CornerRadius = 13;
+        infoPanel.GradientColor = Color.FromArgb(23, 23, 57);
+        infoPanel.Location = new Point(35, 212);
+        infoPanel.Name = "infoPanel";
+        infoPanel.Padding = new Padding(1);
+        infoPanel.Size = new Size(430, 122);
+        infoPanel.TabIndex = 5;
+        //
+        // lblEmailHeader
+        //
+        lblEmailHeader.BackColor = Color.Transparent;
+        lblEmailHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblEmailHeader.ForeColor = Color.FromArgb(170, 168, 205);
+        lblEmailHeader.Location = new Point(20, 16);
+        lblEmailHeader.Name = "lblEmailHeader";
+        lblEmailHeader.Size = new Size(108, 27);
+        lblEmailHeader.TabIndex = 0;
+        lblEmailHeader.Text = "EMAIL";
+        lblEmailHeader.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // lblEmail
+        //
+        lblEmail.AutoEllipsis = true;
+        lblEmail.BackColor = Color.Transparent;
+        lblEmail.Font = new Font("Segoe UI", 10.2F);
+        lblEmail.ForeColor = Color.FromArgb(246, 244, 255);
+        lblEmail.Location = new Point(129, 13);
+        lblEmail.Name = "lblEmail";
+        lblEmail.Size = new Size(284, 34);
+        lblEmail.TabIndex = 1;
+        lblEmail.Text = "—";
+        lblEmail.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // infoDivider
+        //
+        infoDivider.BackColor = Color.FromArgb(56, 56, 101);
+        infoDivider.BorderColor = Color.FromArgb(56, 56, 101);
+        infoDivider.CornerRadius = 2;
+        infoDivider.GradientColor = Color.FromArgb(56, 56, 101);
+        infoDivider.Location = new Point(20, 60);
+        infoDivider.Name = "infoDivider";
+        infoDivider.Padding = new Padding(1);
+        infoDivider.Size = new Size(389, 2);
+        infoDivider.TabIndex = 2;
+        //
+        // lblDateHeader
+        //
+        lblDateHeader.BackColor = Color.Transparent;
+        lblDateHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        lblDateHeader.ForeColor = Color.FromArgb(170, 168, 205);
+        lblDateHeader.Location = new Point(20, 76);
+        lblDateHeader.Name = "lblDateHeader";
+        lblDateHeader.Size = new Size(108, 27);
+        lblDateHeader.TabIndex = 3;
+        lblDateHeader.Text = "NGÀY TẠO";
+        lblDateHeader.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // lblCreated
+        //
+        lblCreated.BackColor = Color.Transparent;
+        lblCreated.Font = new Font("Segoe UI", 10.2F);
+        lblCreated.ForeColor = Color.FromArgb(246, 244, 255);
+        lblCreated.Location = new Point(129, 73);
+        lblCreated.Name = "lblCreated";
+        lblCreated.Size = new Size(284, 34);
+        lblCreated.TabIndex = 4;
+        lblCreated.Text = "—";
+        lblCreated.TextAlign = ContentAlignment.MiddleLeft;
+        //
+        // btnBack
+        //
+        btnBack.BackColor = Color.FromArgb(49, 190, 235);
+        btnBack.BorderColor = Color.FromArgb(173, 141, 255);
+        btnBack.CornerRadius = 12;
+        btnBack.FlatStyle = FlatStyle.Flat;
+        btnBack.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        btnBack.ForeColor = Color.FromArgb(246, 244, 255);
+        btnBack.GradientColor = Color.FromArgb(146, 86, 237);
+        btnBack.Location = new Point(35, 357);
+        btnBack.Name = "btnBack";
+        btnBack.Size = new Size(430, 51);
+        btnBack.TabIndex = 0;
+        btnBack.Text = "← Quay lại";
+        btnBack.UseVisualStyleBackColor = false;
+        btnBack.Click += btnBack_Click;
+        //
+        // AccountForm
+        //
+        AutoScaleDimensions = new SizeF(120F, 120F);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.FromArgb(16, 16, 44);
+        ClientSize = new Size(760, 594);
+        Controls.Add(logoBrand);
+        Controls.Add(brandName);
+        Controls.Add(brandSub);
+        Controls.Add(cardMain);
+        Font = new Font("Segoe UI", 10F);
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+        Name = "AccountForm";
+        StartPosition = FormStartPosition.CenterScreen;
+        Text = "Caro Online  ·  Thông tin tài khoản";
+        cardMain.ResumeLayout(false);
+        infoPanel.ResumeLayout(false);
+        ResumeLayout(false);
     }
 }
