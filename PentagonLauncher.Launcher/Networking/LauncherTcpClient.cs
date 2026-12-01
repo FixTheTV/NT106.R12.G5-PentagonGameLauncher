@@ -17,7 +17,7 @@ namespace PentagonLauncher.Launcher.Networking
     //public record LoginResponse(bool Success, string Message, int UserId = 0, string Username = "");
 
 
-    public class LauncherTcpClient : IDisposable
+    public partial class LauncherTcpClient : IDisposable
     {
         public static LauncherTcpClient Shared { get; } = new LauncherTcpClient();
         private TcpClient? _tcpClient;
@@ -28,6 +28,7 @@ namespace PentagonLauncher.Launcher.Networking
 
         // Hàng đợi đồng bộ cho cơ chế Request - Response
         private TaskCompletionSource<Packet>? _pendingRequest;
+        private readonly SemaphoreSlim _writeLock = new(1, 1);
         private readonly SemaphoreSlim _requestLock = new(1, 1);
 
         public bool IsConnected => _tcpClient?.Connected ?? false;
@@ -49,6 +50,7 @@ namespace PentagonLauncher.Launcher.Networking
             // The previous receive loop must finish before replacing its socket.
             if (_receiveTask is not null) await _receiveTask;
             _cts?.Dispose();
+            _cts = null;
 
             EnvironmentFile.Load();
             host ??= Environment.GetEnvironmentVariable("SERVER_HOST") ?? "127.0.0.1";
@@ -111,9 +113,11 @@ namespace PentagonLauncher.Launcher.Networking
                     {
                         ConnectionPacketSerializer.ReadPingPacket(packet);
                         byte[] pongPacket = ConnectionPacketSerializer.CreatePongPacket();
-                        await _stream.WriteAsync(pongPacket, 0, pongPacket.Length, token);
+                        await WritePacketAsync(pongPacket, token);
                         continue;
                     }
+
+                    if (HandleLobbyPush(packet)) continue;
 
                     // Đánh thức hàm Request đang chờ kết quả từ Server
                     _pendingRequest?.TrySetResult(packet);
@@ -131,6 +135,16 @@ namespace PentagonLauncher.Launcher.Networking
             }
         }
 
+        private async Task WritePacketAsync(byte[] bytes, CancellationToken token)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            await _writeLock.WaitAsync(timeout.Token);
+            try { await (_stream ?? throw new IOException("Kết nối đã đóng.")).WriteAsync(bytes, timeout.Token); }
+            catch { Disconnect(); throw; }
+            finally { _writeLock.Release(); }
+        }
+
         // 3. CƠ CHẾ REQUEST - RESPONSE CỐT LÕI
         private async Task<Packet> SendRequestAsync(byte[] packetBytes, int timeoutMs = 10000)
         {
@@ -145,8 +159,7 @@ namespace PentagonLauncher.Launcher.Networking
                 _pendingRequest = new TaskCompletionSource<Packet>(TaskCreationOptions.RunContinuationsAsynchronously);
 
                 // Gửi gói tin lên Server
-                await _stream.WriteAsync(packetBytes, 0, packetBytes.Length);
-                await _stream.FlushAsync();
+                await WritePacketAsync(packetBytes, _cts?.Token ?? CancellationToken.None);
 
                 // Chờ Server phản hồi (tối đa 10 giây)
                 using var timeoutCts = new CancellationTokenSource(timeoutMs);

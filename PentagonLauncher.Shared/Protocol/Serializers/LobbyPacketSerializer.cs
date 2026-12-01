@@ -1,4 +1,4 @@
-﻿using PentagonLauncher.Shared.Models.Lobby;
+using PentagonLauncher.Shared.Models.Lobby;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,6 +8,11 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
 
     public static class LobbyPacketSerializer
     {
+        public static byte[] CreateCreateRequest() => new PacketWriter().Build(Opcode.C2S_CreateLobbyRequest);
+        public static void ReadCreateRequest(Packet packet) { PacketGuard.EnsureOpcode(packet, Opcode.C2S_CreateLobbyRequest); PacketGuard.EnsureEmptyPayload(packet); }
+        public static byte[] CreateGameReady(int id) { var w = new PacketWriter(); w.WriteInt32(id); return w.Build(Opcode.S2C_GameReady); }
+        public static int ReadGameReady(Packet packet) { PacketGuard.EnsureOpcode(packet, Opcode.S2C_GameReady); var r = new PacketReader(packet.Payload); int id = r.ReadInt32(); r.EnsureFullyRead(); return id; }
+
         public static byte[] CreateJoinLobbyRequestPacket(
             JoinLobbyRequest request)
         {

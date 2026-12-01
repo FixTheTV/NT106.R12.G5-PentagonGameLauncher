@@ -14,6 +14,7 @@ namespace PentagonLauncher.Backend.Networking
 
     public class ClientPeer
     {
+        private readonly SemaphoreSlim _sendLock = new(1);
         public Dictionary<byte, (string Email, DateTime Expires, string Code)> OtpPermissions { get; } = new();
 
         public bool HasOtpPermission(byte purpose, string email) =>
@@ -37,10 +38,10 @@ namespace PentagonLauncher.Backend.Networking
         // Gửi mảng byte hoàn chỉnh được tạo từ PacketWriter.Build() của Minh Hiếu
         public async Task SendPacketAsync(byte[] packetBytes)
         {
-            if (!TcpClient.Connected) return;
-
-            await Stream.WriteAsync(packetBytes, 0, packetBytes.Length);
-            await Stream.FlushAsync();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            await _sendLock.WaitAsync(timeout.Token);
+            try { await Stream.WriteAsync(packetBytes, timeout.Token); }
+            finally { _sendLock.Release(); }
         }
 
         public void Disconnect()

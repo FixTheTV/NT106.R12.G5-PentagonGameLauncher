@@ -31,10 +31,11 @@ public partial class LauncherForm : Form
         form.ShowDialog(this);
     }
 
-    private void BtnCreateRoomClick(object? sender, EventArgs e)
+    private async void BtnCreateRoomClick(object? sender, EventArgs e)
     {
-        using var form = new LobbyForm(_username);
-        form.ShowDialog(this);
+        Enabled = false;
+        try { await LobbySession.Enter(this, _username, null); }
+        finally { if (!IsDisposed) Enabled = true; }
     }
 
     private void lblBuild_Click(object sender, EventArgs e) { }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 // Danh sách mã Opcode đã thống nhất từ bữa trước + thêm cho phần Forgot và Reset cho trường hợp cần thay đôi mật khẩu.
@@ -29,6 +29,8 @@ namespace PentagonLauncher.Shared.Protocol
 
         C2S_ResetPassOTPVerificationRequest = 1007,
         S2C_ResetPassOTPVerificationResult = 2007,
+        C2S_CreateLobbyRequest = 1105,
+        S2C_GameReady = 2104,
         // Lobby
         C2S_JoinLobbyRequest = 1101,
         S2C_JoinLobbyResponse = 2101,

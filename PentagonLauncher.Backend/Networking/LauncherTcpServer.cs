@@ -13,6 +13,7 @@ namespace PentagonLauncher.Backend.Networking
 {
     public class LauncherTcpServer
     {
+        private readonly LobbyService _lobbies = new();
         private readonly SessionManager _sessionManager;
         private readonly AuthService _authService;
 
@@ -75,6 +76,7 @@ namespace PentagonLauncher.Backend.Networking
             {
                 // Xây dựng xử lý mất kết nối người dùng & Ngắt kết nối
                 Console.WriteLine($"[Disconnected] Client {peer.ConnectionId} (User: {peer.Username ?? "Unauthenticated"}) đã ngắt kết nối.");
+                await _lobbies.DisconnectAsync(peer);
                 _sessionManager.RemoveDisconnectedPeer(peer);
             }
         }
@@ -82,6 +84,8 @@ namespace PentagonLauncher.Backend.Networking
         // Serializer đọc/ghi payload; handler điều phối service và phiên kết nối.
         private async Task HandlePacketAsync(ClientPeer peer, Packet packet)
         {
+            if (packet.Opcode is Opcode.C2S_CreateLobbyRequest or Opcode.C2S_JoinLobbyRequest or Opcode.C2S_LeaveLobbyRequest or Opcode.C2S_LobbyChat or Opcode.C2S_SetReadyStateRequest)
+            { await _lobbies.HandleAsync(peer, packet); return; }
             switch (packet.Opcode)
             {
                 case Opcode.C2S_Pong: // 1000
@@ -92,6 +96,8 @@ namespace PentagonLauncher.Backend.Networking
 
                 case Opcode.C2S_LoginRequest: // 1001
                 {
+                    await _lobbies.DisconnectAsync(peer);
+                    _sessionManager.LogoutPeer(peer);
                     LoginRequest request = AuthPacketSerializer.ReadLoginRequest(packet);
                     var result = await _authService.LoginAsync(request);
 

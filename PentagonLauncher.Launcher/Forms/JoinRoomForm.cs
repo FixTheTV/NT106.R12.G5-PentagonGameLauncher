@@ -2,16 +2,19 @@ namespace PentagonLauncher.Launcher.Forms;
 
 public partial class JoinRoomForm : Form
 {
-    public event Action<int>? JoinRequested;
+    private string _username = "";
+    private bool _busy;
     public JoinRoomForm() { InitializeComponent(); AcceptButton = join; CancelButton = back; }
-    public JoinRoomForm(string username) : this() => profileName.Text = "Xin chào, " + username;
+    public JoinRoomForm(string username) : this() { _username = username; profileName.Text = "Xin chào, " + username; FormClosing += (_, e) => { if (_busy) e.Cancel = true; }; }
     public void SetStatus(string text) => error.Text = text;
-    private void JoinClick(object? sender, EventArgs e)
+    private async void JoinClick(object? sender, EventArgs e)
     {
+        if (_busy) return;
         if (!int.TryParse(room.Text.Trim(), out int id) || id <= 0)
         { error.Text = "Nhập mã phòng là số nguyên dương."; return; }
-        if (JoinRequested is null) { error.Text = "Chưa kết nối chức năng vào phòng."; return; }
-        JoinRequested.Invoke(id);
+        _busy = true; join.Enabled = false;
+        try { await LobbySession.Enter(this, _username, id); }
+        finally { _busy = false; if (!IsDisposed) join.Enabled = true; }
     }
     private void PasteClick(object? sender, EventArgs e)
     {
