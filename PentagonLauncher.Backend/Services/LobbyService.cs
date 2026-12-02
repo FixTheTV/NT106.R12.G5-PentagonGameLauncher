@@ -5,8 +5,14 @@ using PentagonLauncher.Shared.Models.Lobby;
 
 namespace PentagonLauncher.Backend.Services;
 
-public sealed class LobbyService
+public sealed class LobbyService(GameSessionService games)
 {
+    public async Task EndGame(int id)
+    {
+        await _gate.WaitAsync();
+        try { if (_rooms.TryGetValue(id, out var r)) { r.Started = false; Array.Clear(r.Ready); await Broadcast(r); } }
+        finally { _gate.Release(); }
+    }
     private sealed class Room(int id)
     {
         public int Id = id;
@@ -90,11 +96,16 @@ public sealed class LobbyService
                 await Broadcast(r);
                 if (r.Players.All(x => x is { State: ClientState.Authenticated }) && r.Ready.All(x => x))
                 {
-                    r.Started = true;
-                    // Integration boundary: launch the game server here in a later feature.
-                    Console.WriteLine($"[Lobby {r.Id}] Hai người đã sẵn sàng. Chờ tích hợp launch game.");
-                    foreach (var member in r.Players.OfType<ClientPeer>()) await Send(member, LobbyPacketSerializer.CreateGameReady(r.Id));
-                }
+                    try
+                    {
+                        var infos = await games.Prepare(r.Id, r.Players[0]!.UserId!.Value, r.Players[1]!.UserId!.Value);
+                        r.Started = true;
+                        for (int i = 0; i < 2; i++) await Send(r.Players[i]!, LobbyPacketSerializer.CreateGameReady(infos[i]));
+                    }
+                    catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException or System.Net.Sockets.SocketException)
+                    {
+                        Array.Clear(r.Ready); await Broadcast(r); await Reply(p, false, "Game server chưa sẵn sàng. Thử lại sau."); return;
+                    }                }
             }
             await Reply(p, true, "OK", r);
         }
