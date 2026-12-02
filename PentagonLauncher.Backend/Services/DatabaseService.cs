@@ -46,6 +46,7 @@ namespace PentagonLauncher.Backend.Services
                     email VARCHAR(255) NOT NULL,
                     purpose TINYINT UNSIGNED NOT NULL,
                     otp_code CHAR(6) NOT NULL,
+                    is_active BOOLEAN NOT NULL DEFAULT FALSE,
                     is_verified BOOLEAN NOT NULL DEFAULT FALSE,
                     is_used BOOLEAN NOT NULL DEFAULT FALSE,
 
@@ -221,6 +222,7 @@ namespace PentagonLauncher.Backend.Services
                 WHERE id = @id
                   AND email = @email
                   AND purpose = @purpose
+                  AND is_active = TRUE
                   AND is_verified = TRUE
                   AND is_used = FALSE
                   AND expired_at > CURRENT_TIMESTAMP
@@ -321,6 +323,76 @@ namespace PentagonLauncher.Backend.Services
             return saved;
         }
 
+        // Hàm lưu OTP chờ gửi 
+        public async Task<int> SavePendingOtpAsync(string email, OTP otp)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
+            ArgumentNullException.ThrowIfNull(otp);
+
+            string normailizedEmail = email.Trim().ToLowerInvariant();
+
+            using var conn = GetConnection();
+            await conn.OpenAsync();
+            using var tx = await conn.BeginTransactionAsync();
+            // Vô hiệu hóa các OTP cũ cùng email và mục đích 
+            using var invalidate = new MySqlCommand(
+                """
+                 UPDATE otp_requests
+                 SET is_used = true
+                    WHERE email = @email
+                        AND purpose = @purpose
+                        AND is_used = FALSE
+                 """, conn, tx);
+            invalidate.Parameters.AddWithValue("@email", normailizedEmail);
+            invalidate.Parameters.AddWithValue("@purpose", (byte)otp.Purpose);
+
+            await invalidate.ExecuteNonQueryAsync();
+
+            // Mã mới được lưu nhưng chưa được  dùng để xác minh
+            using var insert = new MySqlCommand(
+                """
+                    INSERT into otp_requests
+                        (email, purpose, otp_code, is_active)
+                    VALUES
+                        (@email, @purpose, @code, FALSE)
+                 """, conn, tx);
+            insert.Parameters.AddWithValue("@email", normailizedEmail);
+            insert.Parameters.AddWithValue("@purpose", (byte)otp.Purpose);
+            insert.Parameters.AddWithValue("@code", otp.Code);
+
+            int affectdRows = await insert.ExecuteNonQueryAsync();
+            if (affectdRows != 1)
+            {
+                throw new InvalidOperationException("Không lưu được OTP.");
+            }
+
+            // Lấy ID chính xác của dòng vừa tạo để kích hoạt sau khi gửi email.
+            int otpId = checked((int)insert.LastInsertedId);
+            await tx.CommitAsync();
+            return otpId;
+
+        }
+        // Hàm kích hoạt OTP
+        public async Task<bool> ActivateOtpAsync(int otpID)
+        {
+            using var conn = GetConnection();
+            await conn.OpenAsync();
+
+            using var cmd = new MySqlCommand(
+                """
+                    UPDATE otp_requests
+                    SET is_active = TRUE
+                    WHERE id = @id
+                        AND is_active = FALSE
+                        AND is_used = FALSE
+                        AND expired_at > CURRENT_TIMESTAMP
+                 """, conn);
+
+            cmd.Parameters.AddWithValue("@id", otpID);
+            return await cmd.ExecuteNonQueryAsync() == 1;
+
+        }
+
         // 6.2. Tìm OTP hợp lệ theo email, mục đích và mã OTP
         public async Task<int?> GetValidOtpIdAsync(
             string email,
@@ -336,6 +408,7 @@ namespace PentagonLauncher.Backend.Services
                 WHERE email = @email
                   AND purpose = @purpose
                   AND otp_code = @otpCode
+                  AND is_active = TRUE
                   AND is_used = FALSE
                   AND expired_at > CURRENT_TIMESTAMP
                 ORDER BY created_at DESC
@@ -368,6 +441,7 @@ namespace PentagonLauncher.Backend.Services
                 UPDATE otp_requests
                 SET is_verified = TRUE
                 WHERE id = @otpId
+                  AND is_active = TRUE
                   AND is_used = FALSE
                   AND expired_at > CURRENT_TIMESTAMP;
                 """;
@@ -391,6 +465,7 @@ namespace PentagonLauncher.Backend.Services
                 FROM otp_requests
                 WHERE email = @email
                   AND purpose = @purpose
+                  AND is_active = TRUE
                   AND is_verified = TRUE
                   AND is_used = FALSE
                   AND expired_at > CURRENT_TIMESTAMP

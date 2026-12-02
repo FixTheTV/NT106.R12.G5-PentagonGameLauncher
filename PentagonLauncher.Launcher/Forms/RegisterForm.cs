@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Net.Mail;
@@ -10,8 +10,8 @@ using PentagonLauncher.Shared.Models.Authentication;
 namespace PentagonLauncher.Launcher.Forms;
 
 /// <summary>
-/// Form đăng ký: nhập và xác minh OTP trực tiếp bên dưới Email.
-/// UI cập nhật trạng thái theo kết quả phản hồi từ server.
+/// Form Ä‘Äƒng kÃ½: nháº­p vÃ  xÃ¡c minh OTP trá»±c tiáº¿p bÃªn dÆ°á»›i Email.
+/// UI cáº­p nháº­t tráº¡ng thÃ¡i theo káº¿t quáº£ pháº£n há»“i tá»« server.
 /// </summary>
 public partial class RegisterForm : Form
 {
@@ -55,7 +55,7 @@ public partial class RegisterForm : Form
         _verifiedEmail = "";
         _requestedEmail = "";
         foreach (TextBox digit in _digits) digit.Clear();
-        lblOtpStatus.Text = "Nhấn Gửi mã để xác minh email.";
+        lblOtpStatus.Text = "Nháº¥n Gá»­i mÃ£ Ä‘á»ƒ xÃ¡c minh email.";
         lblStatus.Text = "";
         UpdateControls();
     }
@@ -67,12 +67,12 @@ public partial class RegisterForm : Form
         bool otpRequested = !string.IsNullOrEmpty(_requestedEmail) && !verified;
 
         lblOtpState.Text = verified
-            ? "Đã xác minh"
-            : otpRequested ? "Đã gửi mã OTP" : "Chưa gửi mã OTP";
+            ? "ÄÃ£ xÃ¡c minh"
+            : otpRequested ? "ÄÃ£ gá»­i mÃ£ OTP" : "ChÆ°a gá»­i mÃ£ OTP";
         lblOtpState.ForeColor = verified
             ? Color.FromArgb(92, 232, 180)
             : Color.FromArgb(247, 164, 179);
-        btnSendOtp.Text = verified ? "Đã xác minh" : otpRequested ? "Gửi lại mã" : "Gửi mã";
+        btnSendOtp.Text = verified ? "ÄÃ£ xÃ¡c minh" : otpRequested ? "Gá»­i láº¡i mÃ£" : "Gá»­i mÃ£";
         btnSendOtp.Enabled = !_busy && !verified;
         btnVerifyOtp.Enabled = !_busy && otpRequested &&
             _digits.All(d => d.TextLength == 1 && d.Text.All(char.IsAsciiDigit));
@@ -92,7 +92,7 @@ public partial class RegisterForm : Form
         string email = txtEmail.Text.Trim();
         if (!IsValidEmail(email))
         {
-            lblOtpStatus.Text = "Email không đúng định dạng.";
+            lblOtpStatus.Text = "Email khÃ´ng Ä‘Ãºng Ä‘á»‹nh dáº¡ng.";
             txtEmail.Focus();
             return;
         }
@@ -116,12 +116,13 @@ public partial class RegisterForm : Form
 
             _requestedEmail = email;
             foreach (TextBox digit in _digits) digit.Clear();
-            lblOtpStatus.Text = "Đã tạo OTP. Kiểm tra console backend (demo), mã có hạn 5 phút.";
+            // lblOtpStatus.Text = "ÄÃ£ táº¡o OTP. Kiá»ƒm tra console backend (demo), mÃ£ cÃ³ háº¡n 5 phÃºt.";
+            lblOtpStatus.Text = "Yêu cầu gửi mã đã được tiếp nhận. Vui lòng kiểm tra email và thư rác.";
             _digits[0].Focus();
         }
         catch (Exception ex)
         {
-            lblOtpStatus.Text = $"Không gửi được OTP: {ex.Message}";
+            lblOtpStatus.Text = $"KhÃ´ng gá»­i Ä‘Æ°á»£c OTP: {ex.Message}";
         }
         finally
         {
@@ -189,7 +190,7 @@ public partial class RegisterForm : Form
         string otp = string.Concat(_digits.Select(x => x.Text));
         if (otp.Length != 6 || !otp.All(ch => ch >= '0' && ch <= '9'))
         {
-            lblOtpStatus.Text = "Vui lòng nhập đủ 6 chữ số.";
+            lblOtpStatus.Text = "Vui lÃ²ng nháº­p Ä‘á»§ 6 chá»¯ sá»‘.";
             return;
         }
         _busy = true;
@@ -206,12 +207,12 @@ public partial class RegisterForm : Form
                 return;
             }
             _verifiedEmail = _requestedEmail;
-            lblOtpStatus.Text = "Email đã xác minh. Nhập mật khẩu và Đăng ký.";
+            lblOtpStatus.Text = "Email Ä‘Ã£ xÃ¡c minh. Nháº­p máº­t kháº©u vÃ  ÄÄƒng kÃ½.";
             lblStatus.Text = "";
         }
         catch (Exception ex)
         {
-            lblOtpStatus.Text = $"Không xác minh được: {ex.Message}";
+            lblOtpStatus.Text = $"KhÃ´ng xÃ¡c minh Ä‘Æ°á»£c: {ex.Message}";
         }
         finally
         {
@@ -226,13 +227,13 @@ public partial class RegisterForm : Form
         string username = txtUsername.Text.Trim();
         string email = txtEmail.Text.Trim();
         string password = txtPassword.Text;
-        if (username.Length is < 3 or > 20) { ShowError("Username phải có 3–20 ký tự."); txtUsername.Focus(); return; }
-        if (!IsValidEmail(email)) { ShowError("Email không hợp lệ."); txtEmail.Focus(); return; }
+        if (username.Length is < 3 or > 20) { ShowError("Username pháº£i cÃ³ 3â€“20 kÃ½ tá»±."); txtUsername.Focus(); return; }
+        if (!IsValidEmail(email)) { ShowError("Email khÃ´ng há»£p lá»‡."); txtEmail.Focus(); return; }
         if (string.IsNullOrEmpty(_verifiedEmail) ||
             !email.Equals(_verifiedEmail, StringComparison.OrdinalIgnoreCase))
-        { ShowError("Vui lòng xác minh Email trước khi đăng ký."); return; }
-        if (password.Length < 6) { ShowError("Mật khẩu phải có tối thiểu 6 ký tự."); txtPassword.Focus(); return; }
-        if (password != txtConfirm.Text) { ShowError("Hai mật khẩu chưa trùng khớp."); txtConfirm.Focus(); return; }
+        { ShowError("Vui lÃ²ng xÃ¡c minh Email trÆ°á»›c khi Ä‘Äƒng kÃ½."); return; }
+        if (password.Length < 6) { ShowError("Máº­t kháº©u pháº£i cÃ³ tá»‘i thiá»ƒu 6 kÃ½ tá»±."); txtPassword.Focus(); return; }
+        if (password != txtConfirm.Text) { ShowError("Hai máº­t kháº©u chÆ°a trÃ¹ng khá»›p."); txtConfirm.Focus(); return; }
         _busy = true;
         UpdateControls();
         try
@@ -246,12 +247,12 @@ public partial class RegisterForm : Form
                 return;
             }
             VerifiedUsername = username;
-            using var success = new ResultForm(true, "Tài khoản của bạn đã được tạo. Hãy đăng nhập để bắt đầu!", "Đăng ký thành công!");
+            using var success = new ResultForm(true, "TÃ i khoáº£n cá»§a báº¡n Ä‘Ã£ Ä‘Æ°á»£c táº¡o. HÃ£y Ä‘Äƒng nháº­p Ä‘á»ƒ báº¯t Ä‘áº§u!", "ÄÄƒng kÃ½ thÃ nh cÃ´ng!");
             success.ShowDialog(this);
             DialogResult = DialogResult.OK;
             Close();
         }
-        catch (Exception ex) { ShowError($"Đăng ký thất bại: {ex.Message}"); }
+        catch (Exception ex) { ShowError($"ÄÄƒng kÃ½ tháº¥t báº¡i: {ex.Message}"); }
         finally { _busy = false; if (!IsDisposed) UpdateControls(); }
     }
 

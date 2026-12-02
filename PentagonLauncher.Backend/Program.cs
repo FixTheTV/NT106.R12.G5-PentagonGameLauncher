@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -16,7 +16,7 @@ namespace PentagonLauncher.Backend
             try { await RunAsync(); }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Không thể khởi động/tiếp tục backend ({ex.GetType().Name}). Kiểm tra MySQL, schema, cấu hình .env và cổng TCP.");
+                Console.Error.WriteLine($"KhÃ´ng thá»ƒ khá»Ÿi Ä‘á»™ng/tiáº¿p tá»¥c backend ({ex.GetType().Name}). Kiá»ƒm tra MySQL, schema, cáº¥u hÃ¬nh .env vÃ  cá»•ng TCP.");
                 Environment.ExitCode = 1;
             }
         }
@@ -24,33 +24,43 @@ namespace PentagonLauncher.Backend
         private static async Task RunAsync()
         {
             EnvironmentFile.Load();
+            // Đọc cấu hình SMTP
+            string smtpHost = EnvironmentSettings.GetRequiredValue("SMTP_HOST");
+            int smtpPort = EnvironmentSettings.GetRequiredPort("SMTP_PORT");
+            string smtpUsername = EnvironmentSettings.GetRequiredValue("SMTP_USERNAME");
+            string smtpPassword = EnvironmentSettings.GetRequiredValue("SMTP_PASSWORD");
+            string smtpFromEmail = EnvironmentSettings.GetRequiredValue("SMTP_FROM_EMAIL");
+            // Tạo dịch vụ gửi email
+            IEmailSender emailSender = new SmtpEmailSender(smtpHost, smtpPort, smtpUsername, smtpPassword, smtpFromEmail);
+
             int port = EnvironmentSettings.GetPort("SERVER_PORT", 12345);
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            Console.WriteLine($"[*] BACKEND SERVER KHỞI ĐỘNG TRÊN CỔNG: {port}");
+            Console.WriteLine($"[*] BACKEND SERVER KHá»žI Äá»˜NG TRÃŠN Cá»”NG: {port}");
             Console.WriteLine("_________________________________");
 
-            // Khởi tạo các Service bên Long
+            // Khá»Ÿi táº¡o cÃ¡c Service bÃªn Long
             var databaseService = new DatabaseService(EnvironmentSettings.GetDatabaseConnectionString());
-            var otpService = new OTPService(databaseService);
+            //var otpService = new OTPService(databaseService);
+            var otpService = new OTPService(databaseService, emailSender);
             var authService = new AuthService(databaseService, otpService);
 
 
-            // Khởi tạo quản lý phiên và bộ xử lý gói tin bên Khôi
+            // Khá»Ÿi táº¡o quáº£n lÃ½ phiÃªn vÃ  bá»™ xá»­ lÃ½ gÃ³i tin bÃªn KhÃ´i
             var sessionManager = new SessionManager();
             var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService);
 
-            // Khôi khởi động TCP Listener lắng nghe kết nối
+            // KhÃ´i khá»Ÿi Ä‘á»™ng TCP Listener láº¯ng nghe káº¿t ná»‘i
             TcpListener server = new TcpListener(IPAddress.Any, port);
             server.Start();
-            Console.WriteLine("[*] Đang chờ client WinForms kết nối tới...");
+            Console.WriteLine("[*] Äang chá» client WinForms káº¿t ná»‘i tá»›i...");
 
-            // Vòng lặp nhận client liên tục (của Khôi)
+            // VÃ²ng láº·p nháº­n client liÃªn tá»¥c (cá»§a KhÃ´i)
             while (true)
             {
                 TcpClient client = await server.AcceptTcpClientAsync();
-                Console.WriteLine($"[+] Có client mới kết nối từ: {client.Client.RemoteEndPoint}");
+                Console.WriteLine($"[+] CÃ³ client má»›i káº¿t ná»‘i tá»«: {client.Client.RemoteEndPoint}");
 
-                // Khôi bọc client này thành một ClientPeer và xử lý trong luồng riêng
+                // KhÃ´i bá»c client nÃ y thÃ nh má»™t ClientPeer vÃ  xá»­ lÃ½ trong luá»“ng riÃªng
                 var peer = new ClientPeer(client);
                 sessionManager.AddPeer(peer);
                 _ = Task.Run(() => tcpServer.ReceiveLoopAsync(peer, CancellationToken.None));

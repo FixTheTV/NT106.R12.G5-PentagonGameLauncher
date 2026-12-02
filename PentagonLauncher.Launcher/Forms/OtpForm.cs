@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Linq;
@@ -21,7 +21,7 @@ public partial class OtpForm : Form
     private bool _updatingBoxes;
     private bool _busy;
 
-    // Constructor không tham số để Visual Studio Designer mở form bình thường.
+    // Constructor khÃ´ng tham sá»‘ Ä‘á»ƒ Visual Studio Designer má»Ÿ form bÃ¬nh thÆ°á»ng.
     public OtpForm()
     {
         InitializeComponent();
@@ -58,14 +58,14 @@ public partial class OtpForm : Form
     {
         TimeSpan remain = _expiresAt - DateTime.UtcNow;
         if (remain < TimeSpan.Zero) remain = TimeSpan.Zero;
-        lblCountdown.Text = $"⏱ Còn lại: {remain.Minutes:00}:{remain.Seconds:00}";
+        lblCountdown.Text = $"â± CÃ²n láº¡i: {remain.Minutes:00}:{remain.Seconds:00}";
         btnVerify.Enabled = !_busy && remain > TimeSpan.Zero;
 
         int resendSeconds = Math.Max(0, (int)Math.Ceiling((_resendAvailableAt - DateTime.UtcNow).TotalSeconds));
         btnResend.Enabled = !_busy && resendSeconds == 0;
-        btnResend.Text = resendSeconds > 0 ? $"Gửi lại mã (sau {resendSeconds}s)" : "Gửi lại mã";
+        btnResend.Text = resendSeconds > 0 ? $"Gá»­i láº¡i mÃ£ (sau {resendSeconds}s)" : "Gá»­i láº¡i mÃ£";
         if (remain == TimeSpan.Zero)
-            lblStatus.Text = "Mã đã hết hạn. Hãy bấm Gửi lại mã.";
+            lblStatus.Text = "MÃ£ Ä‘Ã£ háº¿t háº¡n. HÃ£y báº¥m Gá»­i láº¡i mÃ£.";
     }
 
     private static void OtpBox_KeyPress(object? sender, KeyPressEventArgs e)
@@ -84,7 +84,7 @@ public partial class OtpForm : Form
         }
         else if (e.Control && e.KeyCode == Keys.V)
         {
-            // Hỗ trợ dán OTP bằng Ctrl+V; phần Clipboard chỉ chạy trong ứng dụng Windows.
+            // Há»— trá»£ dÃ¡n OTP báº±ng Ctrl+V; pháº§n Clipboard chá»‰ cháº¡y trong á»©ng dá»¥ng Windows.
             try
             {
                 string content = Clipboard.GetText().Trim();
@@ -115,14 +115,14 @@ public partial class OtpForm : Form
         string code = string.Concat(_otpBoxes.Select(x => x.Text));
         if (code.Length != 6 || !code.All(char.IsDigit))
         {
-            lblStatus.Text = "Vui lòng nhập đủ 6 chữ số.";
+            lblStatus.Text = "Vui lÃ²ng nháº­p Ä‘á»§ 6 chá»¯ sá»‘.";
             return;
         }
         _busy = true;
         btnVerify.Enabled = false;
         try
         {
-            OtpResult verify = await client.RequestResetPassOTPVerifyAsync(_email, code ,OTP.OtpPurpose.PasswordReset);
+            OtpResult verify = await client.RequestResetPassOTPVerifyAsync(_email, code, OTP.OtpPurpose.PasswordReset);
 
             if (IsDisposed || Disposing) return;
             if (!verify.Success) { lblStatus.Text = verify.Message; return; }
@@ -135,12 +135,12 @@ public partial class OtpForm : Form
                 Close();
                 return;
             }
-            // OTP đã xác minh chỉ dùng một lần: nếu đóng form đặt lại,
-            // người dùng phải khởi tạo lại yêu cầu để lấy OTP khác.
+            // OTP Ä‘Ã£ xÃ¡c minh chá»‰ dÃ¹ng má»™t láº§n: náº¿u Ä‘Ã³ng form Ä‘áº·t láº¡i,
+            // ngÆ°á»i dÃ¹ng pháº£i khá»Ÿi táº¡o láº¡i yÃªu cáº§u Ä‘á»ƒ láº¥y OTP khÃ¡c.
             DialogResult = DialogResult.Cancel;
             Close();
         }
-        catch (Exception ex) { lblStatus.Text = $"Xác thực thất bại: {ex.Message}"; }
+        catch (Exception ex) { lblStatus.Text = $"XÃ¡c thá»±c tháº¥t báº¡i: {ex.Message}"; }
         finally { _busy = false; if (!IsDisposed) Clock_Tick(this, EventArgs.Empty); }
     }
 
@@ -156,10 +156,11 @@ public partial class OtpForm : Form
             if (!result.Success) { lblStatus.Text = result.Message; return; }
             foreach (var box in _otpBoxes) box.Clear();
             _otpBoxes[0].Focus();
-            lblStatus.Text = "Đã gửi lại mã. Kiểm tra console backend trong bản demo.";
+            //lblStatus.Text = "ÄÃ£ gá»­i láº¡i mÃ£. Kiá»ƒm tra console backend trong báº£n demo.";
+            lblStatus.Text = "Yêu cầu gửi lại mã đã được tiếp nhận. Vui lòng kiểm tra email và thư rác.";
             RestartCountdown();
         }
-        catch (Exception ex) { lblStatus.Text = $"Không gửi lại được mã: {ex.Message}"; }
+        catch (Exception ex) { lblStatus.Text = $"KhÃ´ng gá»­i láº¡i Ä‘Æ°á»£c mÃ£: {ex.Message}"; }
         finally { _busy = false; if (!IsDisposed) Clock_Tick(this, EventArgs.Empty); }
     }
 }
