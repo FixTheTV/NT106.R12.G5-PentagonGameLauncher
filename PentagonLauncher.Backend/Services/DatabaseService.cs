@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using MySqlConnector;
 using PentagonLauncher.Shared.Models.Authentication;
 
 namespace PentagonLauncher.Backend.Services
 {
-    public partial class DatabaseService
+    public class DatabaseService
     {
         // 1. Chuỗi kết nối đến cơ sở dữ liệu
         private readonly string _connectionString;

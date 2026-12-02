@@ -31,7 +31,6 @@ namespace PentagonLauncher.Launcher.Networking
         private readonly SemaphoreSlim _writeLock = new(1, 1);
         private readonly SemaphoreSlim _requestLock = new(1, 1);
 
-        public string GameServerHost => (_tcpClient?.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString() ?? throw new IOException("Chưa kết nối backend.");
         public bool IsConnected => _tcpClient?.Connected ?? false;
 
         // Sự kiện bắn ra cho UI biết khi bị mất kết nối đột ngột với Server

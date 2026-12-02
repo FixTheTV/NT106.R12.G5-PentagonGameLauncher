@@ -37,9 +37,7 @@ namespace PentagonLauncher.Backend
 
             // Khởi tạo quản lý phiên và bộ xử lý gói tin bên Khôi
             var sessionManager = new SessionManager();
-            var games = new GameSessionService(EnvironmentSettings.GetDatabaseConnectionString());
-            _ = games.RunAsync();
-            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService, games);
+            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService);
 
             // Khôi khởi động TCP Listener lắng nghe kết nối
             TcpListener server = new TcpListener(IPAddress.Any, port);

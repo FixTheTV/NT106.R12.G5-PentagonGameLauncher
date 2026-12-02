@@ -7,7 +7,6 @@ namespace PentagonLauncher.Shared.Protocol
 {
     public enum Opcode : ushort
     {
-        GameControl = 3000,
         // Connection
         C2S_Pong = 1000,
         S2C_Ping = 2000,

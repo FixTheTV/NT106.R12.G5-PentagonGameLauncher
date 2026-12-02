@@ -18,7 +18,6 @@ internal static class LobbySession
         {
             if (owner.IsDisposed) return;
             using var form = new LobbyForm(username);
-            using var game = new PentagonLauncher.Launcher.Services.GameService();
             form.SetRoomId(result.LobbyId);
             bool busy = false, started = false;
             void State(LobbyStateUpdate u)
@@ -36,8 +35,7 @@ internal static class LobbySession
                     if (form.IsDisposed) return;
                     if (p.Opcode == Opcode.S2C_LobbyStateUpdate) State(LobbyPacketSerializer.ReadLobbyStateUpdate(p));
                     else if (p.Opcode == Opcode.S2C_LobbyChat) { var c = LobbyPacketSerializer.ReadLobbyChat(p); form.AppendChat(c.Username, c.Message); }
-                    else if (LobbyPacketSerializer.ReadGameReady(p).LobbyId == result.LobbyId) { started = true; try { game.Launch(LobbyPacketSerializer.ReadGameReady(p) with { Host = client.GameServerHost }); form.SetStatus("Game đã mở. Rời phòng để kết thúc phiên chơi."); }
-                        catch (Exception ex) { MessageBox.Show(form, ex.Message); form.Close(); } }
+                    else if (LobbyPacketSerializer.ReadGameReady(p) == result.LobbyId) { started = true; form.SetStatus("Cả hai đã sẵn sàng — server đã xác nhận bắt đầu game."); }
                 })); } catch (InvalidOperationException) { }
             }
             void Disconnected(string reason)

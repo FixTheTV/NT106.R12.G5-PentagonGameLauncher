@@ -13,14 +13,13 @@ namespace PentagonLauncher.Backend.Networking
 {
     public class LauncherTcpServer
     {
-        private readonly LobbyService _lobbies;
+        private readonly LobbyService _lobbies = new();
         private readonly SessionManager _sessionManager;
         private readonly AuthService _authService;
 
         private readonly OTPService _otpService;
-        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService, GameSessionService games)
+        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService)
         {
-            _lobbies = new LobbyService(games); games.SessionEnded += _lobbies.EndGame;
             _sessionManager = sessionManager;
             _authService = authService;
             _otpService = otpService;
