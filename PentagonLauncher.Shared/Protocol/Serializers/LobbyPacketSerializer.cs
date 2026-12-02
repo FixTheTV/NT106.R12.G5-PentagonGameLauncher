@@ -8,6 +8,12 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
 
     public static class LobbyPacketSerializer
     {
+        public static byte[] CreateQuickPlayRequest() => new PacketWriter().Build(Opcode.C2S_QuickPlayRequest);
+        public static void ReadQuickPlayRequest(Packet packet)
+        {
+            PacketGuard.EnsureOpcode(packet, Opcode.C2S_QuickPlayRequest);
+            PacketGuard.EnsureEmptyPayload(packet);
+        }
         public static byte[] CreateCreateRequest() => new PacketWriter().Build(Opcode.C2S_CreateLobbyRequest);
         public static void ReadCreateRequest(Packet packet) { PacketGuard.EnsureOpcode(packet, Opcode.C2S_CreateLobbyRequest); PacketGuard.EnsureEmptyPayload(packet); }
         public static byte[] CreateGameReady(GameLaunchInfo info)

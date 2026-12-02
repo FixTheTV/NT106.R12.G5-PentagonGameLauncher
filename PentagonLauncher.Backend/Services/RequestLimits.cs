@@ -55,6 +55,7 @@ public sealed class RequestLimits
                 ok = Allow("verify-ip:" + ip, 30, 60); break;
             case Opcode.C2S_LobbyChat: ok = Allow("chat:" + connection, 5, 5); break;
             case Opcode.C2S_CreateLobbyRequest:
+            case Opcode.C2S_QuickPlayRequest:
             case Opcode.C2S_JoinLobbyRequest:
             case Opcode.C2S_SetReadyStateRequest: ok = Allow("lobby:" + connection, 5, 5); break;
         }

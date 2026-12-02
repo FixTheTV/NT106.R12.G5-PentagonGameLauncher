@@ -65,7 +65,7 @@ public partial class LobbyForm : Form
         }
         action.Text = _ready[_localSlot] ? "Hủy sẵn sàng" : "Sẵn sàng";
         action.Enabled = _names[_localSlot] is not null;
-        wait.Text = _names.Any(n => n is null) ? "Đang chờ người chơi thứ hai..." : "Phòng đã đủ 2 người chơi.";
+        wait.Text = _names.Any(n => n is null) ? "Đang chờ người chơi khác tham gia..." : "Đã đủ 2 người. Hãy chọn Sẵn sàng để chơi.";
     }
 
     private void ActionClick(object? sender, EventArgs e)

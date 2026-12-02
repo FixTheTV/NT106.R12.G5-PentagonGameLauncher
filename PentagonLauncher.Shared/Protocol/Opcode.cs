@@ -31,6 +31,7 @@ namespace PentagonLauncher.Shared.Protocol
         C2S_ResetPassOTPVerificationRequest = 1007,
         S2C_ResetPassOTPVerificationResult = 2007,
         C2S_CreateLobbyRequest = 1105,
+        C2S_QuickPlayRequest = 1106,
         S2C_GameReady = 2104,
         // Lobby
         C2S_JoinLobbyRequest = 1101,

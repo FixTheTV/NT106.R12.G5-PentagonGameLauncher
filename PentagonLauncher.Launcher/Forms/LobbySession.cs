@@ -6,11 +6,11 @@ using PentagonLauncher.Shared.Models.Lobby;
 namespace PentagonLauncher.Launcher.Forms;
 internal static class LobbySession
 {
-    public static async Task Enter(Form owner, string username, int? id)
+    public static async Task Enter(Form owner, string username, int? id, bool quickPlay = false)
     {
         var client = LauncherTcpClient.Shared;
         client.LobbyPlayers.Clear();
-        var result = await client.LobbyRequestAsync(id.HasValue
+        var result = await client.LobbyRequestAsync(quickPlay ? LobbyPacketSerializer.CreateQuickPlayRequest() : id.HasValue
             ? LobbyPacketSerializer.CreateJoinLobbyRequestPacket(new JoinLobbyRequest { LobbyId = id.Value })
             : LobbyPacketSerializer.CreateCreateRequest());
         if (!result.Success) { if (!owner.IsDisposed) MessageBox.Show(owner, result.Message); return; }

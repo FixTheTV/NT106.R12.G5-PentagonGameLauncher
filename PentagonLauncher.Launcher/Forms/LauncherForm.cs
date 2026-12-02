@@ -42,8 +42,12 @@ public partial class LauncherForm : Form
     private void btnHome_Click(object? sender, EventArgs e) =>
         MessageBox.Show(this, "Bạn đang ở trang chủ Launcher.", "Caro Online");
 
-    private void btnQuick_Click(object? sender, EventArgs e) =>
-        MessageBox.Show(this, "Giao diện Chơi nhanh sẽ kết nối module gameplay của nhóm.", "Chơi nhanh");
+    private async void btnQuick_Click(object? sender, EventArgs e)
+    {
+        Enabled = false;
+        try { await LobbySession.Enter(this, _username, null, quickPlay: true); }
+        finally { if (!IsDisposed) Enabled = true; }
+    }
 
     private void btnRooms_Click(object? sender, EventArgs e)
     {

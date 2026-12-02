@@ -89,7 +89,7 @@ namespace PentagonLauncher.Backend.Networking
         // Serializer đọc/ghi payload; handler điều phối service và phiên kết nối.
         private async Task HandlePacketAsync(ClientPeer peer, Packet packet)
         {
-            if (packet.Opcode is Opcode.C2S_CreateLobbyRequest or Opcode.C2S_JoinLobbyRequest or Opcode.C2S_LeaveLobbyRequest or Opcode.C2S_LobbyChat or Opcode.C2S_SetReadyStateRequest)
+            if (packet.Opcode is Opcode.C2S_QuickPlayRequest or Opcode.C2S_CreateLobbyRequest or Opcode.C2S_JoinLobbyRequest or Opcode.C2S_LeaveLobbyRequest or Opcode.C2S_LobbyChat or Opcode.C2S_SetReadyStateRequest)
             { await _lobbies.HandleAsync(peer, packet); return; }
             switch (packet.Opcode)
             {

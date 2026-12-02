@@ -61,12 +61,22 @@ public sealed class LobbyService(GameSessionService games)
         {
             if (p.State != ClientState.Authenticated || p.UserId == null) { await Reply(p, false, "Hãy đăng nhập trước."); return; }
             var r = Find(p);
-            if (packet.Opcode is Opcode.C2S_CreateLobbyRequest or Opcode.C2S_JoinLobbyRequest)
+            if (packet.Opcode is Opcode.C2S_CreateLobbyRequest or Opcode.C2S_JoinLobbyRequest or Opcode.C2S_QuickPlayRequest)
             {
                 int id = packet.Opcode == Opcode.C2S_JoinLobbyRequest ? LobbyPacketSerializer.ReadJoinLobbyRequest(packet).LobbyId : 0;
                 if (packet.Opcode == Opcode.C2S_CreateLobbyRequest) LobbyPacketSerializer.ReadCreateRequest(packet);
+                if (packet.Opcode == Opcode.C2S_QuickPlayRequest) LobbyPacketSerializer.ReadQuickPlayRequest(packet);
                 if (r != null) { await Reply(p, false, "Bạn đang ở trong một phòng."); return; }
-                if (packet.Opcode == Opcode.C2S_CreateLobbyRequest) { r = new Room(++_nextId); _rooms.Add(r.Id, r); }
+                if (packet.Opcode == Opcode.C2S_QuickPlayRequest)
+                {
+                    // Selection and insertion both run under _gate: no race for the last slot.
+                    r = _rooms.Values.Where(room => !room.Started &&
+                        room.Players.Count(member => member == null) == 1 &&
+                        room.Players.Count(member => member is { State: ClientState.Authenticated }) == 1)
+                        .OrderBy(room => room.Id).FirstOrDefault();
+                    if (r == null) { r = new Room(++_nextId); _rooms.Add(r.Id, r); }
+                }
+                else if (packet.Opcode == Opcode.C2S_CreateLobbyRequest) { r = new Room(++_nextId); _rooms.Add(r.Id, r); }
                 else if (!_rooms.TryGetValue(id, out r)) { await Reply(p, false, "Phòng không tồn tại."); return; }
                 int slot = Array.IndexOf(r.Players, null);
                 if (slot < 0 || r.Started) { await Reply(p, false, "Phòng đã đầy hoặc đã bắt đầu."); return; }
