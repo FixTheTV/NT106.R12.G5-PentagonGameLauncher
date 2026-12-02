@@ -19,12 +19,14 @@ namespace PentagonLauncher.Backend.Networking
         private readonly AuthService _authService;
 
         private readonly OTPService _otpService;
-        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService, GameSessionService games)
+        private readonly DatabaseService _database;
+        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService, GameSessionService games, DatabaseService database)
         {
             _lobbies = new LobbyService(games); games.SessionEnded += _lobbies.EndGame;
             _sessionManager = sessionManager;
             _authService = authService;
             _otpService = otpService;
+            _database = database;
         }
 
         // Hàm bọc trực tiếp TcpClient thành ClientPeer và chạy vòng lặp nhận dữ liệu (khớp với Program.cs của Long)
@@ -93,6 +95,13 @@ namespace PentagonLauncher.Backend.Networking
             { await _lobbies.HandleAsync(peer, packet); return; }
             switch (packet.Opcode)
             {
+                case Opcode.C2S_LeaderboardRequest:
+                    LeaderboardSerializer.ReadRequest(packet);
+                    if (peer.State != ClientState.Authenticated)
+                    { await peer.SendPacketAsync(ErrorPacketSerializer.CreateErrorResponsePacket(false, "Hãy đăng nhập trước.")); break; }
+                    try { await peer.SendPacketAsync(LeaderboardSerializer.CreateResponse(await _database.GetLeaderboardAsync())); }
+                    catch (MySqlException) { await peer.SendPacketAsync(ErrorPacketSerializer.CreateErrorResponsePacket(false, "Chưa tải được bảng xếp hạng. Thử lại sau.")); }
+                    break;
                 case Opcode.C2S_Pong: // 1000
                     {
                         ConnectionPacketSerializer.ReadPongPacket(packet);

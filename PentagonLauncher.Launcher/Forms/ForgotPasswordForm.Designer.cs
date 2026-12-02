@@ -71,7 +71,7 @@ public partial class ForgotPasswordForm
         this.brandName.Name = "brandName";
         this.brandName.Size = new Size(365, 54);
         this.brandName.TabIndex = 1;
-        this.brandName.Text = "Caro Online";
+        this.brandName.Text = "Pentagon";
         this.brandName.TextAlign = ContentAlignment.MiddleLeft;
         //
         // brandSub
@@ -83,7 +83,7 @@ public partial class ForgotPasswordForm
         this.brandSub.Name = "brandSub";
         this.brandSub.Size = new Size(420, 26);
         this.brandSub.TabIndex = 2;
-        this.brandSub.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        this.brandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
         this.brandSub.TextAlign = ContentAlignment.MiddleLeft;
         //
         // cardMain
@@ -233,7 +233,7 @@ public partial class ForgotPasswordForm
         this.lblStatus.ForeColor = Color.FromArgb(241, 142, 223);
         this.lblStatus.Location = new Point(133, 583);
         this.lblStatus.Name = "lblStatus";
-        this.lblStatus.Size = new Size(496, 27);
+        this.lblStatus.Size = new Size(496, 54);
         this.lblStatus.TabIndex = 4;
         this.lblStatus.TextAlign = ContentAlignment.MiddleCenter;
         //
@@ -242,7 +242,7 @@ public partial class ForgotPasswordForm
         this.AutoScaleDimensions = new SizeF(120F, 120F);
         this.AutoScaleMode = AutoScaleMode.Dpi;
         this.BackColor = Color.FromArgb(16, 16, 44);
-        this.ClientSize = new Size(760, 615);
+        this.ClientSize = new Size(760, 643);
         this.Controls.Add(this.logoBrand);
         this.Controls.Add(this.brandName);
         this.Controls.Add(this.brandSub);
@@ -253,7 +253,7 @@ public partial class ForgotPasswordForm
         this.MaximizeBox = false;
         this.Name = "ForgotPasswordForm";
         this.StartPosition = FormStartPosition.CenterScreen;
-        this.Text = "Caro Online  ·  Quên mật khẩu";
+        this.Text = "Pentagon  ·  Quên mật khẩu";
         this.cardMain.ResumeLayout(false);
         this.boxEmail.ResumeLayout(false);
         this.boxEmail.PerformLayout();

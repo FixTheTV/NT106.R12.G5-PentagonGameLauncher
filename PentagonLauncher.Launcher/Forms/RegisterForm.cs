@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Net.Mail;
@@ -22,12 +22,14 @@ public partial class RegisterForm : Form
     private bool _changingOtp;
 
     private bool _busy;
+    private long _resendAt;
+    private readonly System.Windows.Forms.Timer _resendClock = new() { Interval = 1000 };
 
     public string VerifiedUsername { get; private set; } = "";
 
     public RegisterForm()
     {
-        InitializeComponent();
+        InitializeComponent(); FormExperience.Apply(this);
         _digits = new[] { txtOtp1, txtOtp2, txtOtp3, txtOtp4, txtOtp5, txtOtp6 };
         foreach (TextBox digit in _digits)
         {
@@ -36,7 +38,10 @@ public partial class RegisterForm : Form
             digit.TextChanged += Digit_TextChanged;
         }
         txtEmail.TextChanged += (_, _) => ResetVerification();
-        lblCountdown.Visible = false; // Countdown UI is no longer used.
+        lblCountdown.Visible = true;
+        _resendClock.Tick += (_, _) => UpdateControls();
+        _resendClock.Start();
+        FormClosed += (_, _) => _resendClock.Dispose();
         AcceptButton = btnRegister;
         UpdateControls();
     }
@@ -73,7 +78,9 @@ public partial class RegisterForm : Form
             ? Color.FromArgb(92, 232, 180)
             : Color.FromArgb(247, 164, 179);
         btnSendOtp.Text = verified ? "Đã xác minh" : otpRequested ? "Gửi lại mã" : "Gửi mã";
-        btnSendOtp.Enabled = !_busy && !verified;
+        int remaining = (int)Math.Max(0, (_resendAt - Environment.TickCount64 + 999) / 1000);
+        lblCountdown.Text = verified ? "" : remaining > 0 ? $"Gửi lại sau {remaining}s" : "Mã có hiệu lực 5 phút";
+        btnSendOtp.Enabled = !_busy && !verified && remaining == 0;
         btnVerifyOtp.Enabled = !_busy && otpRequested &&
             _digits.All(d => d.TextLength == 1 && d.Text.All(char.IsAsciiDigit));
         foreach (TextBox digit in _digits) digit.Enabled = !_busy && otpRequested;
@@ -82,6 +89,7 @@ public partial class RegisterForm : Form
         txtPassword.Enabled = !_busy;
         txtConfirm.Enabled = !_busy;
         btnRegister.Enabled = !_busy;
+        AcceptButton = verified ? btnRegister : otpRequested ? btnVerifyOtp : btnSendOtp;
         lnkBack.Enabled = !_busy;
     }
 
@@ -99,9 +107,10 @@ public partial class RegisterForm : Form
 
         _busy = true;
         UpdateControls();
+        lblOtpStatus.Text = "Đang gửi mã đến email...";
         try
         {
-            await client.ConnectAsync();
+            if (!await client.ConnectAsync()) { lblOtpStatus.Text = "Không kết nối được máy chủ. Vui lòng thử lại."; return; }
             if (IsDisposed) return;
 
             OtpResult result = await client.RequestRegisterOTPAsync(
@@ -115,6 +124,7 @@ public partial class RegisterForm : Form
             }
 
             _requestedEmail = email;
+            _resendAt = Environment.TickCount64 + 60000;
             foreach (TextBox digit in _digits) digit.Clear();
             // lblOtpStatus.Text = "Đã tạo OTP. Kiểm tra console backend (demo), mã có hạn 5 phút.";
             lblOtpStatus.Text = "Yêu cầu gửi mã đã được tiếp nhận. Vui lòng kiểm tra email và thư rác.";
@@ -127,7 +137,7 @@ public partial class RegisterForm : Form
         finally
         {
             _busy = false;
-            if (!IsDisposed) UpdateControls();
+            if (!IsDisposed) { UpdateControls(); if (_requestedEmail == email) _digits[0].Focus(); }
         }
     }
 
@@ -227,7 +237,7 @@ public partial class RegisterForm : Form
         string username = txtUsername.Text.Trim();
         string email = txtEmail.Text.Trim();
         string password = txtPassword.Text;
-        if (username.Length is < 3 or > 20) { ShowError("Username phải có 3–20 ký tự."); txtUsername.Focus(); return; }
+        if (!System.Text.RegularExpressions.Regex.IsMatch(username, "^[a-zA-Z0-9_]{3,20}$")) { ShowError("Tên đăng nhập cần 3–20 chữ cái không dấu, số hoặc dấu _."); txtUsername.Focus(); return; }
         if (!IsValidEmail(email)) { ShowError("Email không hợp lệ."); txtEmail.Focus(); return; }
         if (string.IsNullOrEmpty(_verifiedEmail) ||
             !email.Equals(_verifiedEmail, StringComparison.OrdinalIgnoreCase))

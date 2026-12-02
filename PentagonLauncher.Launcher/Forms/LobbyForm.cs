@@ -9,12 +9,13 @@ public partial class LobbyForm : Form
     private readonly string?[] _names = new string?[2];
     private readonly bool[] _ready = new bool[2];
     private int _localSlot;
+    private bool _busy;
     private int? _roomId;
     public event Action<string>? ChatSendRequested;
     public event Action<bool>? ReadyChangeRequested;
     public event Action? LeaveRequested;
 
-    public LobbyForm() { InitializeComponent(); RenderPlayers(); }
+    public LobbyForm() { InitializeComponent(); FormExperience.Apply(this); hostName.AutoEllipsis = guestName.AutoEllipsis = profileName.AutoEllipsis = true; copy.Text = "Sao chép"; message.TextChanged += (_, _) => send.Enabled = !_busy && !string.IsNullOrWhiteSpace(message.Text); send.Enabled = false; RenderPlayers(); }
     public LobbyForm(string username) : this()
     {
         profileName.Text = "Xin chào, " + username;
@@ -42,6 +43,14 @@ public partial class LobbyForm : Form
 
     public void SetStatus(string text) => hint.Text = text;
     public void ClearChatInput() => message.Clear();
+    public void SetBusy(bool busy)
+    {
+        _busy = busy;
+        message.ReadOnly = busy;
+        send.Enabled = !busy && !string.IsNullOrWhiteSpace(message.Text);
+        send.Text = busy ? "Chờ..." : "Gửi";
+        RenderPlayers();
+    }
     public void AppendChat(string username, string text)
     {
         chat.SelectionStart = chat.TextLength;
@@ -64,8 +73,8 @@ public partial class LobbyForm : Form
             labels[i].ForeColor = _ready[i] ? Color.FromArgb(116, 236, 182) : Color.FromArgb(170, 168, 205);
         }
         action.Text = _ready[_localSlot] ? "Hủy sẵn sàng" : "Sẵn sàng";
-        action.Enabled = _names[_localSlot] is not null;
-        wait.Text = _names.Any(n => n is null) ? "Đang chờ người chơi khác tham gia..." : "Đã đủ 2 người. Hãy chọn Sẵn sàng để chơi.";
+        action.Enabled = !_busy && _names[_localSlot] is not null;
+        wait.Text = _names.Any(n => n is null) ? "Đang chờ người chơi khác tham gia..." : _ready.All(r => r) ? "Cả hai đã sẵn sàng. Đang chuẩn bị trận đấu..." : _ready[_localSlot] ? "Bạn đã sẵn sàng. Đang chờ đối thủ." : "Đã đủ 2 người. Hãy chọn Sẵn sàng để chơi.";
     }
 
     private void ActionClick(object? sender, EventArgs e)
@@ -75,6 +84,7 @@ public partial class LobbyForm : Form
     }
     private void SendClick(object? sender, EventArgs e)
     {
+        if (_busy) return;
         string text = message.Text.Trim();
         if (text.Length == 0) return;
         if (Encoding.UTF8.GetByteCount(text) > PacketConstants.MaximumChatByteLength)
@@ -98,7 +108,7 @@ public partial class LobbyForm : Form
     private void CopyClick(object? sender, EventArgs e)
     {
         if (_roomId is null) return;
-        try { Clipboard.SetText(_roomId.Value.ToString()); }
+        try { Clipboard.SetText(_roomId.Value.ToString()); hint.Text = "Đã sao chép mã phòng. Gửi mã này cho bạn bè."; }
         catch (System.Runtime.InteropServices.ExternalException) { hint.Text = "Không sao chép được mã phòng."; }
     }
     private void LeaveClick(object? sender, EventArgs e) => Close();

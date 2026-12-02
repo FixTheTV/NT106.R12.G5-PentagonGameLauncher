@@ -109,7 +109,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.lblBrand.Name = "lblBrand";
             this.lblBrand.Size = new Size(420, 58);
             this.lblBrand.TabIndex = 1;
-            this.lblBrand.Text = "Caro Online";
+            this.lblBrand.Text = "Pentagon";
             this.lblBrand.TextAlign = ContentAlignment.MiddleLeft;
             //
             // lblBrandSub
@@ -121,7 +121,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.lblBrandSub.Name = "lblBrandSub";
             this.lblBrandSub.Size = new Size(470, 28);
             this.lblBrandSub.TabIndex = 2;
-            this.lblBrandSub.Text = "Chơi Caro trực tuyến cùng bạn bè";
+            this.lblBrandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
             this.lblBrandSub.TextAlign = ContentAlignment.MiddleLeft;
             //
             // profileChip
@@ -302,7 +302,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.lblInfoBody.Name = "lblInfoBody";
             this.lblInfoBody.Size = new Size(466, 52);
             this.lblInfoBody.TabIndex = 1;
-            this.lblInfoBody.Text = "Chơi cùng bạn bè, khám phá phòng chơi và rèn\nluyện chiến thuật với cộng đồng Caro Online.";
+            this.lblInfoBody.Text = "Chơi cùng bạn bè, khám phá phòng chơi và rèn\nluyện chiến thuật với cộng đồng Pentagon.";
             this.lblInfoBody.TextAlign = ContentAlignment.MiddleLeft;
             //
             // rankPanel
@@ -453,7 +453,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.lblBuild.Name = "lblBuild";
             this.lblBuild.Size = new Size(407, 26);
             this.lblBuild.TabIndex = 9;
-            this.lblBuild.Text = "CARO ONLINE   ";
+            this.lblBuild.Text = "PENTAGON   ";
             this.lblBuild.TextAlign = ContentAlignment.MiddleRight;
             this.lblBuild.Click += lblBuild_Click;
             //
@@ -483,7 +483,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.MaximizeBox = false;
             this.Name = "LauncherForm";
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.Text = "Caro Online  ·  Launcher";
+            this.Text = "Pentagon  ·  Launcher";
             this.profileChip.ResumeLayout(false);
             this.infoPanel.ResumeLayout(false);
             this.rankPanel.ResumeLayout(false);

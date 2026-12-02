@@ -201,7 +201,7 @@ public partial class JoinRoomForm
         brand.Name = "brand";
         brand.Size = new Size(480, 48);
         brand.TabIndex = 1;
-        brand.Text = "Caro Online";
+        brand.Text = "Pentagon";
         brand.TextAlign = ContentAlignment.MiddleLeft;
         //
         // subtitle
@@ -214,7 +214,7 @@ public partial class JoinRoomForm
         subtitle.Name = "subtitle";
         subtitle.Size = new Size(480, 26);
         subtitle.TabIndex = 2;
-        subtitle.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        subtitle.Text = "Kết nối bạn bè • Cùng nhau chơi";
         subtitle.TextAlign = ContentAlignment.MiddleLeft;
         //
         // profile
@@ -1102,7 +1102,7 @@ public partial class JoinRoomForm
         MaximizeBox = false;
         Name = "JoinRoomForm";
         StartPosition = FormStartPosition.CenterParent;
-        Text = "Caro Online - Tìm phòng";
+        Text = "Pentagon - Tìm phòng";
         profile.ResumeLayout(false);
         joinPanel.ResumeLayout(false);
         joinPanel.PerformLayout();

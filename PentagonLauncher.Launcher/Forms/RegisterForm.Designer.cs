@@ -127,7 +127,7 @@ public partial class RegisterForm
         this.brandName.Name = "brandName";
         this.brandName.Size = new Size(460, 40);
         this.brandName.TabIndex = 1;
-        this.brandName.Text = "Caro Online";
+        this.brandName.Text = "Pentagon";
         this.brandName.TextAlign = ContentAlignment.MiddleLeft;
         //
         // brandSub
@@ -140,7 +140,7 @@ public partial class RegisterForm
         this.brandSub.Name = "brandSub";
         this.brandSub.Size = new Size(485, 28);
         this.brandSub.TabIndex = 2;
-        this.brandSub.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        this.brandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
         this.brandSub.TextAlign = ContentAlignment.MiddleLeft;
         //
         // cardMain
@@ -699,7 +699,7 @@ public partial class RegisterForm
         this.MaximizeBox = false;
         this.Name = "RegisterForm";
         this.StartPosition = FormStartPosition.CenterScreen;
-        this.Text = "Caro Online · Đăng ký / Xác minh email";
+        this.Text = "Pentagon · Đăng ký / Xác minh email";
         this.cardMain.ResumeLayout(false);
         this.boxUsername.ResumeLayout(false);
         this.boxUsername.PerformLayout();

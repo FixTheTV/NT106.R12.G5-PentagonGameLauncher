@@ -44,6 +44,9 @@ namespace PentagonLauncher.Shared.Protocol
         C2S_LobbyChat = 1104,
         S2C_LobbyChat = 2103,
 
+        C2S_LeaderboardRequest = 1201,
+        S2C_LeaderboardResponse = 2201,
+
         // Error
         S2C_ErrorResponse = 9000
     }

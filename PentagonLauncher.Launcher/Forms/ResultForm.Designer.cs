@@ -112,7 +112,7 @@ public partial class ResultForm
         this.AutoScaleMode = AutoScaleMode.Dpi;
         this.ClientSize = new Size(620, 450);
         this.BackColor = Color.FromArgb(16, 16, 44);
-        this.Text = "Caro Online  ·  Kết quả đặt lại mật khẩu";
+        this.Text = "Pentagon  ·  Kết quả đặt lại mật khẩu";
         this.Font = new Font("Segoe UI", 10F);
         this.FormBorderStyle = FormBorderStyle.FixedSingle;
         this.MaximizeBox = false;

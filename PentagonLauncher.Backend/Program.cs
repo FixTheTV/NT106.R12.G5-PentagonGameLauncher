@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -49,7 +49,7 @@ namespace PentagonLauncher.Backend
             var sessionManager = new SessionManager();
             var games = new GameSessionService(EnvironmentSettings.GetDatabaseConnectionString());
             _ = games.RunAsync().ContinueWith(task => Console.Error.WriteLine($"[Game] Không mở được kênh điều khiển TCP 12346: {task.Exception?.GetBaseException().Message}"), TaskContinuationOptions.OnlyOnFaulted);
-            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService, games);
+            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService, games, databaseService);
 
             // Khôi khởi động TCP Listener lắng nghe kết nối
             TcpListener server = new TcpListener(IPAddress.Any, port);

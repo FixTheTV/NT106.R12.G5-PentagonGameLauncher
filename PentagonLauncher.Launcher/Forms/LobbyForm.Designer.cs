@@ -49,7 +49,7 @@ public partial class LobbyForm
         this.brand.Name = "brand";
         this.brand.Location = new Point(114, 19);
         this.brand.Size = new Size(480, 48);
-        this.brand.Text = "Caro Online";
+        this.brand.Text = "Pentagon";
         this.brand.ForeColor = Color.FromArgb(246,244,255);
         this.brand.BackColor = Color.Transparent;
         this.brand.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
@@ -60,7 +60,7 @@ public partial class LobbyForm
         this.subtitle.Name = "subtitle";
         this.subtitle.Location = new Point(116, 70);
         this.subtitle.Size = new Size(480, 26);
-        this.subtitle.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        this.subtitle.Text = "Kết nối bạn bè • Cùng nhau chơi";
         this.subtitle.ForeColor = Color.FromArgb(170,168,205);
         this.subtitle.BackColor = Color.Transparent;
         this.subtitle.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
@@ -347,7 +347,7 @@ public partial class LobbyForm
         this.FormBorderStyle = FormBorderStyle.FixedSingle;
         this.MaximizeBox = false;
         this.Name = "LobbyForm";
-        this.Text = "Caro Online - Phòng chờ";
+        this.Text = "Pentagon - Phòng chờ";
         this.ResumeLayout(false);
         this.PerformLayout();
     }

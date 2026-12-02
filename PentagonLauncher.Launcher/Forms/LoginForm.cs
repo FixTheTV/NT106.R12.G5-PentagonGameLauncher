@@ -12,21 +12,22 @@ namespace PentagonLauncher.Launcher.Forms {
         private readonly LauncherTcpClient client = LauncherTcpClient.Shared;
         public LoginForm()
         {
-            InitializeComponent();
+            InitializeComponent(); FormExperience.Apply(this);
             AcceptButton = btnLogin;
         }
 
         private async void btnLogin_Click(object? sender, EventArgs e)
         {
+            if (!btnLogin.Enabled) return;
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text;
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
             {
-                lblStatus.Text = "Vui lòng nhập Username và mật khẩu.";
+                lblStatus.Text = "Vui lòng nhập tên đăng nhập và mật khẩu.";
                 return;
             }
 
-            btnLogin.Enabled = false;
+            SetBusy(true);
             lblStatus.Text = "Đang kết nối...";
 
             try
@@ -36,14 +37,14 @@ namespace PentagonLauncher.Launcher.Forms {
                 if (!result)
                 {
                     lblStatus.Text = "Không kết nối được máy chủ. Kiểm tra mạng và cấu hình server.";
-                    btnLogin.Enabled = true;
+                    SetBusy(false);
                     return;
                 }
             }
             catch (Exception ex)
             {
                 lblStatus.Text = $"Xảy ra lỗi khi kết nối {ex.Message}";
-                btnLogin.Enabled = true;
+                SetBusy(false);
                 return;
             }
 
@@ -63,17 +64,24 @@ namespace PentagonLauncher.Launcher.Forms {
                 using var launcher = new LauncherForm(result.Username);
                 Hide();
                 try { launcher.ShowDialog(this); }
-                finally { await client.LogoutAsync(); }
+                finally { try { await client.LogoutAsync(); } finally { if (!IsDisposed) Show(); } }
                 Show();
                 txtPassword.Clear();
                 txtUsername.Focus();
-                lblStatus.Text = "Bạn đã đăng xuất.";
+                lblStatus.Text = launcher.DisconnectReason ?? "Bạn đã đăng xuất.";
             }
             catch (Exception ex)
             {
                 lblStatus.Text = $"Không thể đăng nhập: {ex.Message}";
             }
-            finally { if (!IsDisposed) btnLogin.Enabled = true; }
+            finally { if (!IsDisposed) { SetBusy(false); txtPassword.Focus(); } }
+        }
+
+        private void SetBusy(bool busy)
+        {
+            btnLogin.Enabled = btnRegister.Enabled = lnkForgot.Enabled = !busy;
+            txtUsername.Enabled = txtPassword.Enabled = !busy;
+            btnLogin.Text = busy ? "Đang đăng nhập..." : "Đăng nhập";
         }
 
         private void btnRegister_Click(object? sender, EventArgs e)
@@ -91,9 +99,11 @@ namespace PentagonLauncher.Launcher.Forms {
         private void lnkForgot_Click(object? sender, EventArgs e)
         {
             using var form = new ForgotPasswordForm();
-            Hide();
-            form.ShowDialog(this);
-            Show();
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                lblStatus.Text = "Đã đổi mật khẩu. Đăng nhập bằng mật khẩu mới.";
+                txtPassword.Clear(); txtPassword.Focus();
+            }
         }
     }
 }

@@ -16,7 +16,7 @@ public partial class ResetPasswordForm : Form
 
     public ResetPasswordForm(string email)
     {
-        InitializeComponent();
+        InitializeComponent(); FormExperience.Apply(this);
         AcceptButton = btnReset;
         _email = email;
     }
@@ -24,16 +24,17 @@ public partial class ResetPasswordForm : Form
 
     private async void btnReset_Click(object? sender, EventArgs e)
     {
+        if (!btnReset.Enabled) return;
         string password = txtPassword.Text;
         if (password.Length < 6) { lblStatus.Text = "Mật khẩu cần tối thiểu 6 ký tự."; return; }
         if (password != txtConfirm.Text) { lblStatus.Text = "Hai mật khẩu không khớp."; return; }
-        btnReset.Enabled = false;
+        btnReset.Enabled = txtPassword.Enabled = txtConfirm.Enabled = false;
+        btnReset.Text = "Đang lưu..."; lblStatus.Text = "Đang cập nhật mật khẩu.";
         try
         {
             var result = await client.ResetPasswordAsync(_email, password);
             if (IsDisposed || Disposing) return;
-            using var dialog = new ResultForm(result.Success, result.Message);
-            dialog.ShowDialog(this);
+
             if (result.Success)
             {
                 DialogResult = DialogResult.OK;
@@ -46,6 +47,6 @@ public partial class ResetPasswordForm : Form
             if (IsDisposed || Disposing) return;
             lblStatus.Text = ex.Message;
         }
-        finally { if (!IsDisposed) btnReset.Enabled = true; }
+        finally { if (!IsDisposed) { btnReset.Enabled = txtPassword.Enabled = txtConfirm.Enabled = true; btnReset.Text = "Đặt lại mật khẩu"; } }
     }
 }

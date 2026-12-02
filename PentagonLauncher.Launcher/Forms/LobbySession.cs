@@ -6,14 +6,22 @@ using PentagonLauncher.Shared.Models.Lobby;
 namespace PentagonLauncher.Launcher.Forms;
 internal static class LobbySession
 {
-    public static async Task Enter(Form owner, string username, int? id, bool quickPlay = false)
+    public static async Task Enter(Form owner, string username, int? id, bool quickPlay = false, Action<string>? reportError = null)
     {
         var client = LauncherTcpClient.Shared;
         client.LobbyPlayers.Clear();
         var result = await client.LobbyRequestAsync(quickPlay ? LobbyPacketSerializer.CreateQuickPlayRequest() : id.HasValue
             ? LobbyPacketSerializer.CreateJoinLobbyRequestPacket(new JoinLobbyRequest { LobbyId = id.Value })
             : LobbyPacketSerializer.CreateCreateRequest());
-        if (!result.Success) { if (!owner.IsDisposed) MessageBox.Show(owner, result.Message); return; }
+        if (!result.Success)
+        {
+            if (!owner.IsDisposed)
+            {
+                if (reportError is not null) reportError(result.Message);
+                else MessageBox.Show(owner, result.Message, "Không thể vào phòng", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            return;
+        }
         try
         {
             if (owner.IsDisposed) return;
@@ -88,9 +96,10 @@ internal static class LobbySession
             async Task Request(byte[] packet, bool chat)
             {
                 if (busy || started) return;
-                busy = true;
+                busy = true; form.SetBusy(true);
                 try { var response = await client.LobbyRequestAsync(packet); if (!form.IsDisposed) { if (!response.Success) form.SetStatus(response.Message); else if (chat) form.ClearChatInput(); } }
-                finally { busy = false; }
+                catch (Exception) { if (!form.IsDisposed) form.SetStatus("Không gửi được yêu cầu. Kiểm tra kết nối rồi thử lại."); }
+                finally { busy = false; if (!form.IsDisposed) form.SetBusy(false); }
             }
             form.ChatSendRequested += async text => await Request(LobbyPacketSerializer.CreateLobbyChatRequestPacket(new LobbyChatRequest { Message = text }), true);
             form.ReadyChangeRequested += async ready => await Request(LobbyPacketSerializer.CreateSetReadyStateRequestPacket(new SetReadyStateRequest { IsReady = ready }), false);

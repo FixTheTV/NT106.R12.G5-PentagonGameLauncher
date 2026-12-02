@@ -15,19 +15,21 @@ public partial class ForgotPasswordForm : Form
     private readonly LauncherTcpClient client = LauncherTcpClient.Shared;
     public ForgotPasswordForm()
     {
-        InitializeComponent();
+        InitializeComponent(); FormExperience.Apply(this);
         AcceptButton = btnSend;
     }
 
     private async void btnSend_Click(object? sender, EventArgs e)
     {
+        if (!btnSend.Enabled) return;
         string email = txtEmail.Text.Trim();
         if (!MailAddress.TryCreate(email, out var addr) || addr.Address != email)
         {
             lblStatus.Text = "Vui lòng nhập Email đúng định dạng.";
             return;
         }
-        btnSend.Enabled = false;
+        btnSend.Enabled = txtEmail.Enabled = false;
+        btnSend.Text = "Đang gửi mã..."; lblStatus.Text = "Vui lòng chờ trong khi gửi email.";
         try
         {
 
@@ -42,17 +44,16 @@ public partial class ForgotPasswordForm : Form
             if (IsDisposed || Disposing) return;
             if (!result.Success) { lblStatus.Text = result.Message; return; }
             using var otp = new OtpForm(email);
-            Hide();
             if (otp.ShowDialog(this) == DialogResult.OK)
             {
                 DialogResult = DialogResult.OK;
                 Close();
                 return;
             }
-            Show();
+            lblStatus.Text = "Bạn có thể nhập lại email hoặc yêu cầu mã mới.";
         }
         catch (Exception ex) { if (!IsDisposed) { Show(); lblStatus.Text = $"Không gửi được mã: {ex.Message}"; } }
-        finally { if (!IsDisposed) btnSend.Enabled = true; }
+        finally { if (!IsDisposed) { btnSend.Enabled = txtEmail.Enabled = true; btnSend.Text = "Gửi mã xác minh"; } }
     }
 
     private void btnBack_Click(object? sender, EventArgs e) => Close();

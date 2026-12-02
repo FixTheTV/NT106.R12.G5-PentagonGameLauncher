@@ -11,7 +11,7 @@ public partial class ResultForm : Form
 
     public ResultForm(bool success, string message, string? customHeadline = null)
     {
-        InitializeComponent();
+        InitializeComponent(); FormExperience.Apply(this);
         lblIcon.Text = success ? "✓" : "✕";
         lblIcon.ForeColor = success
             ? Color.FromArgb(106, 238, 176)

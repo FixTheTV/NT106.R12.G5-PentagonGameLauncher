@@ -75,7 +75,7 @@ public partial class AccountForm
         brandName.Name = "brandName";
         brandName.Size = new Size(365, 54);
         brandName.TabIndex = 1;
-        brandName.Text = "Caro Online";
+        brandName.Text = "Pentagon";
         brandName.TextAlign = ContentAlignment.MiddleLeft;
         //
         // brandSub
@@ -87,7 +87,7 @@ public partial class AccountForm
         brandSub.Name = "brandSub";
         brandSub.Size = new Size(420, 23);
         brandSub.TabIndex = 2;
-        brandSub.Text = "Chơi Caro trực tuyến cùng bạn bè";
+        brandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
         brandSub.TextAlign = ContentAlignment.MiddleLeft;
         //
         // cardMain
@@ -142,7 +142,7 @@ public partial class AccountForm
         lblWelcome.Name = "lblWelcome";
         lblWelcome.Size = new Size(308, 23);
         lblWelcome.TabIndex = 2;
-        lblWelcome.Text = "NGƯỜI CHƠI CARO";
+        lblWelcome.Text = "NGƯỜI CHƠI PENTAGON";
         lblWelcome.TextAlign = ContentAlignment.MiddleLeft;
         //
         // lblUsername
@@ -279,7 +279,7 @@ public partial class AccountForm
         MaximizeBox = false;
         Name = "AccountForm";
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "Caro Online  ·  Thông tin tài khoản";
+        Text = "Pentagon  ·  Thông tin tài khoản";
         cardMain.ResumeLayout(false);
         infoPanel.ResumeLayout(false);
         ResumeLayout(false);

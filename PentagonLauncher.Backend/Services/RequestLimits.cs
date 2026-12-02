@@ -37,6 +37,7 @@ public sealed class RequestLimits
         bool ok = true;
         switch (p.Opcode)
         {
+            case Opcode.C2S_LeaderboardRequest: ok = Allow("leaderboard:" + connection, 5, 5); break;
             case Opcode.C2S_LoginRequest:
                 var login = AuthPacketSerializer.ReadLoginRequest(p);
                 ok = Allow("login-ip:" + ip, 30, 60) && Allow("login:" + ip + ":" + login.Username.Trim().ToLowerInvariant(), 5, 60);
