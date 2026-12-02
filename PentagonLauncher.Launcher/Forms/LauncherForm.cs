@@ -8,6 +8,26 @@ namespace PentagonLauncher.Launcher.Forms;
 public partial class LauncherForm : Form
 {
     private readonly string _username;
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        Networking.LauncherTcpClient.Shared.OnDisconnected += ConnectionLost;
+        if (!Networking.LauncherTcpClient.Shared.IsConnected) ConnectionLost("Kết nối đã đóng.");
+    }
+    private void ConnectionLost(string reason)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+        try { BeginInvoke((Action)(() => {
+            if (IsDisposed) return;
+            foreach (var child in OwnedForms) child.Close();
+            Close();
+        })); } catch (InvalidOperationException) { }
+    }
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        Networking.LauncherTcpClient.Shared.OnDisconnected -= ConnectionLost;
+        base.OnFormClosed(e);
+    }
 
     public LauncherForm() : this("demo") { }
 

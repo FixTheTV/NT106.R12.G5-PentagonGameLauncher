@@ -22,6 +22,7 @@ public sealed class GameSessionService(string connectionString)
         // Dedicated server runs on this machine; its control channel is local only.
         var listener = new TcpListener(IPAddress.Loopback, 12346);
         listener.Start();
+        Console.WriteLine("[Game] Chờ TicTacToeServer tại 127.0.0.1:12346.");
         while (true)
         {
             var peer = await listener.AcceptTcpClientAsync();
@@ -41,7 +42,8 @@ public sealed class GameSessionService(string connectionString)
         await gate.WaitAsync();
         try
         {
-            if (server == null || match != null) throw new InvalidOperationException("Game server chưa sẵn sàng hoặc đang bận.");
+            if (server == null) throw new InvalidOperationException("Chưa có TicTacToeServer kết nối tới backend trên máy này (TCP 12346).");
+            if (match != null) throw new InvalidOperationException("Game server đang có một phiên chơi chưa kết thúc.");
             match = Guid.NewGuid().ToString("N"); room = lobby; user1 = first; user2 = second;
             // Launcher uses the address of its existing backend connection.
             var host = "";
@@ -73,6 +75,7 @@ public sealed class GameSessionService(string connectionString)
                 if (match != null && (!hello.TryGetProperty("match", out var resume) || resume.GetString() != match))
                 { abandoned = room; match = null; }
                 server = peer; accepted = true;
+                Console.WriteLine("[Game] Dedicated server đã kết nối.");
                 await Send(new { type = "hello_ok", match = match ?? "" });
             }
             finally { gate.Release(); }
@@ -120,4 +123,3 @@ public sealed class GameSessionService(string connectionString)
     private Task Save(int round, int winner, string kind, string reason) =>
         DatabaseService.SaveGameResultAsync(connectionString, match!, user1, user2, round, winner, kind, reason);
 }
-

@@ -30,7 +30,7 @@ public sealed class LobbyService(GameSessionService games)
         catch (Exception e) when (e is IOException or System.Net.Sockets.SocketException or OperationCanceledException or ObjectDisposedException) { p.Disconnect(); }
     }
     private static Task Reply(ClientPeer p, bool ok, string message, Room? r = null) => Send(p,
-        LobbyPacketSerializer.CreateJoinLobbyResponsePacket(new JoinLobbyResponse { Success = ok, Message = message, LobbyId = r?.Id ?? 0, PlayerCount = r?.Players.Count(x => x != null) ?? 0 }));
+        LobbyPacketSerializer.CreateJoinLobbyResponsePacket(new JoinLobbyResponse { Success = ok, Message = message, LobbyId = r?.Id ?? 0, PlayerCount = r?.Players.Count(x => x != null) ?? 0, LocalSlot = r == null ? (byte)255 : (byte)Array.IndexOf(r.Players, p) }));
     private static async Task Broadcast(Room r)
     {
         foreach (var p in r.Players.OfType<ClientPeer>())
@@ -104,8 +104,11 @@ public sealed class LobbyService(GameSessionService games)
                     }
                     catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException or System.Net.Sockets.SocketException)
                     {
-                        Array.Clear(r.Ready); await Broadcast(r); await Reply(p, false, "Game server chưa sẵn sàng. Thử lại sau."); return;
-                    }                }
+                                                foreach (var member in r.Players.OfType<ClientPeer>())
+                            await Send(member, LobbyPacketSerializer.CreateLobbyChatPacket(new LobbyChatMessage { Username = "Hệ thống", Message = "Chưa mở được game: " + e.Message + " Sau khi mở game server, hủy sẵn sàng rồi chọn lại để thử." }));
+                        await Reply(p, false, "Chưa mở được game: " + e.Message); return;
+                    }
+                }
             }
             await Reply(p, true, "OK", r);
         }

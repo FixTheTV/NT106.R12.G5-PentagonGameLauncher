@@ -5,7 +5,7 @@ public partial class JoinRoomForm : Form
     private string _username = "";
     private bool _busy;
     public JoinRoomForm() { InitializeComponent(); AcceptButton = join; CancelButton = back; }
-    public JoinRoomForm(string username) : this() { _username = username; profileName.Text = "Xin chào, " + username; FormClosing += (_, e) => { if (_busy) e.Cancel = true; }; }
+    public JoinRoomForm(string username) : this() { _username = username; profileName.Text = "Xin chào, " + username; FormClosing += (_, e) => { if (_busy && PentagonLauncher.Launcher.Networking.LauncherTcpClient.Shared.IsConnected) e.Cancel = true; }; }
     public void SetStatus(string text) => error.Text = text;
     private async void JoinClick(object? sender, EventArgs e)
     {

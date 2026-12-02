@@ -77,6 +77,7 @@ namespace PentagonLauncher.Launcher.Networking
 
         public void Disconnect()
         {
+            LobbyPlayers.Clear();
             _cts?.Cancel();
             _pendingRequest?.TrySetException(new IOException("Kết nối đã đóng. Vui lòng đăng nhập lại."));
             try

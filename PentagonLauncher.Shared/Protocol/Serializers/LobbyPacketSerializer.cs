@@ -63,6 +63,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
             writer.WriteInt32(response.LobbyId);
             writer.WriteInt32(response.PlayerCount);
             writer.WriteString(response.Message);
+            writer.WriteByte(response.LocalSlot);
 
             return writer.Build(Opcode.S2C_JoinLobbyResponse);
         }
@@ -79,6 +80,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
 
             string message = reader.ReadString(
                 PacketConstants.MaximumMessageByteLength);
+            byte localSlot = reader.ReadByte();
 
             reader.EnsureFullyRead();
 
@@ -87,7 +89,8 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
                 Success = success,
                 LobbyId = lobbyId,
                 PlayerCount = playerCount,
-                Message = message
+                Message = message,
+                LocalSlot = localSlot
             };
         }
 

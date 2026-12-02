@@ -20,12 +20,12 @@ internal static class LobbySession
             using var form = new LobbyForm(username);
             using var game = new PentagonLauncher.Launcher.Services.GameService();
             form.SetRoomId(result.LobbyId);
+            form.SetLocalSlot(result.LocalSlot);
             bool busy = false, started = false;
             void State(LobbyStateUpdate u)
             {
                 if (u.LobbyId != result.LobbyId) return;
                 form.SetPlayer(u.PlayerSlot, u.Username, u.IsReady);
-                if (u.Username == username) form.SetLocalSlot(u.PlayerSlot);
                 started = false;
                 form.SetStatus("Chờ hai người chơi sẵn sàng.");
             }
@@ -54,7 +54,7 @@ internal static class LobbySession
             }
             form.ChatSendRequested += async text => await Request(LobbyPacketSerializer.CreateLobbyChatRequestPacket(new LobbyChatRequest { Message = text }), true);
             form.ReadyChangeRequested += async ready => await Request(LobbyPacketSerializer.CreateSetReadyStateRequestPacket(new SetReadyStateRequest { IsReady = ready }), false);
-            form.FormClosing += (_, e) => { if (busy) e.Cancel = true; };
+            form.FormClosing += (_, e) => { if (busy && client.IsConnected) e.Cancel = true; };
             form.Shown += (_, _) => { foreach (var u in client.LobbyPlayers.Values) State(u); };
             client.LobbyNotification += Notification;
             client.OnDisconnected += Disconnected;
