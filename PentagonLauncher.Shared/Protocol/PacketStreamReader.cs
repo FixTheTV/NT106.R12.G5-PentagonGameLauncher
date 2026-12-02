@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 // Đọc packet từ TCP, Xử lý việc TCP gửi packet thành nhiều đoạn.
@@ -22,6 +22,9 @@ namespace PentagonLauncher.Shared.Protocol
 
             int firstRead = await stream.ReadAsync(headerBytes.AsMemory(0, 1), cancellationToken);
             if (firstRead == 0) return null;
+            using var frameTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            frameTimeout.CancelAfter(TimeSpan.FromSeconds(10));
+            cancellationToken = frameTimeout.Token;
             await ReadExactlyAsync(stream, headerBytes.AsMemory(1), cancellationToken);
             PacketHeader header = PacketHeader.Parse(headerBytes);
             byte[] payload = new byte[header.PayloadLength];

@@ -150,6 +150,8 @@ namespace PentagonLauncher.Launcher.Networking
         // 3. CƠ CHẾ REQUEST - RESPONSE CỐT LÕI
         private async Task<Packet> SendRequestAsync(byte[] packetBytes, int timeoutMs = 10000)
         {
+            var opcode = PacketHeader.Parse(packetBytes.AsSpan(0, PacketConstants.HeaderSize)).Opcode;
+            if (opcode is Opcode.C2S_RegisterOTPRequest or Opcode.C2S_ForgotPasswordRequest) timeoutMs = 45000;
             if (!IsConnected || _stream == null)
                 throw new InvalidOperationException("Chưa kết nối tới máy chủ.");
 

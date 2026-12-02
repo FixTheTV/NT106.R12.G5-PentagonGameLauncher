@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Linq;
@@ -122,7 +122,7 @@ public partial class OtpForm : Form
         btnVerify.Enabled = false;
         try
         {
-            OtpResult verify = await client.RequestResetPassOTPVerifyAsync(_email, code ,OTP.OtpPurpose.PasswordReset);
+            OtpResult verify = await client.RequestResetPassOTPVerifyAsync(_email, code, OTP.OtpPurpose.PasswordReset);
 
             if (IsDisposed || Disposing) return;
             if (!verify.Success) { lblStatus.Text = verify.Message; return; }
@@ -156,7 +156,8 @@ public partial class OtpForm : Form
             if (!result.Success) { lblStatus.Text = result.Message; return; }
             foreach (var box in _otpBoxes) box.Clear();
             _otpBoxes[0].Focus();
-            lblStatus.Text = "Đã gửi lại mã. Kiểm tra console backend trong bản demo.";
+            //lblStatus.Text = "Đã gửi lại mã. Kiểm tra console backend trong bản demo.";
+            lblStatus.Text = "Yêu cầu gửi lại mã đã được tiếp nhận. Vui lòng kiểm tra email và thư rác.";
             RestartCountdown();
         }
         catch (Exception ex) { lblStatus.Text = $"Không gửi lại được mã: {ex.Message}"; }

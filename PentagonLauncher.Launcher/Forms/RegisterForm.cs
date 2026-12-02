@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Linq;
 using System.Net.Mail;
@@ -116,7 +116,8 @@ public partial class RegisterForm : Form
 
             _requestedEmail = email;
             foreach (TextBox digit in _digits) digit.Clear();
-            lblOtpStatus.Text = "Đã tạo OTP. Kiểm tra console backend (demo), mã có hạn 5 phút.";
+            // lblOtpStatus.Text = "Đã tạo OTP. Kiểm tra console backend (demo), mã có hạn 5 phút.";
+            lblOtpStatus.Text = "Yêu cầu gửi mã đã được tiếp nhận. Vui lòng kiểm tra email và thư rác.";
             _digits[0].Focus();
         }
         catch (Exception ex)

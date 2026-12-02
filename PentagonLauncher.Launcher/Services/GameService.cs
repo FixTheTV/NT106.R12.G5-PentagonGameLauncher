@@ -6,6 +6,7 @@ namespace PentagonLauncher.Launcher.Services;
 public sealed class GameService : IDisposable
 {
     private Process? _game;
+    public bool IsRunning => _game is { HasExited: false };
     public void Launch(PentagonLauncher.Shared.Models.Lobby.GameLaunchInfo infoData)
     {
         if (_game is { HasExited: false }) return;

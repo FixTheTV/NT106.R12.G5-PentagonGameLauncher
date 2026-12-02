@@ -22,6 +22,46 @@ internal static class LobbySession
             form.SetRoomId(result.LobbyId);
             form.SetLocalSlot(result.LocalSlot);
             bool busy = false, started = false;
+            bool gameVisible = false;
+            var hidden = new List<(Form Window, double Opacity, bool Taskbar)>();
+            using var gameWatch = new System.Windows.Forms.Timer { Interval = 250 };
+            void RestoreLauncher()
+            {
+                gameWatch.Stop();
+                gameVisible = false;
+                foreach (var item in hidden)
+                    if (!item.Window.IsDisposed)
+                    {
+                        item.Window.Opacity = item.Opacity;
+                        item.Window.ShowInTaskbar = item.Taskbar;
+                    }
+                hidden.Clear();
+                if (!form.IsDisposed) form.Enabled = true;
+            }
+            void HideLauncher()
+            {
+                if (gameVisible) return;
+                gameVisible = true;
+                // Hide() ends a modal ShowDialog loop. Keep that loop alive while
+                // removing launcher windows from view and the taskbar.
+                foreach (Form window in Application.OpenForms)
+                    if (window.Visible)
+                    {
+                        hidden.Add((window, window.Opacity, window.ShowInTaskbar));
+                        window.Opacity = 0;
+                        window.ShowInTaskbar = false;
+                    }
+                form.Enabled = false;
+                gameWatch.Start();
+            }
+            gameWatch.Tick += (_, _) =>
+            {
+                if (game.IsRunning) return;
+                RestoreLauncher();
+                // Return to launcher and leave the finished game lobby.
+                busy = false;
+                form.Close();
+            };
             void State(LobbyStateUpdate u)
             {
                 if (u.LobbyId != result.LobbyId) return;
@@ -36,14 +76,14 @@ internal static class LobbySession
                     if (form.IsDisposed) return;
                     if (p.Opcode == Opcode.S2C_LobbyStateUpdate) State(LobbyPacketSerializer.ReadLobbyStateUpdate(p));
                     else if (p.Opcode == Opcode.S2C_LobbyChat) { var c = LobbyPacketSerializer.ReadLobbyChat(p); form.AppendChat(c.Username, c.Message); }
-                    else if (LobbyPacketSerializer.ReadGameReady(p).LobbyId == result.LobbyId) { started = true; try { game.Launch(LobbyPacketSerializer.ReadGameReady(p) with { Host = client.GameServerHost }); form.SetStatus("Game đã mở. Rời phòng để kết thúc phiên chơi."); }
+                    else if (LobbyPacketSerializer.ReadGameReady(p).LobbyId == result.LobbyId) { started = true; try { game.Launch(LobbyPacketSerializer.ReadGameReady(p) with { Host = client.GameServerHost }); HideLauncher(); }
                         catch (Exception ex) { MessageBox.Show(form, ex.Message); form.Close(); } }
                 })); } catch (InvalidOperationException) { }
             }
             void Disconnected(string reason)
             {
                 if (!form.IsHandleCreated || form.IsDisposed) return;
-                try { form.BeginInvoke((Action)(() => { if (!form.IsDisposed) { MessageBox.Show(form, reason); form.Close(); } })); } catch (InvalidOperationException) { }
+                try { form.BeginInvoke((Action)(() => { if (!form.IsDisposed) { busy = false; form.Close(); } })); } catch (InvalidOperationException) { }
             }
             async Task Request(byte[] packet, bool chat)
             {
@@ -59,7 +99,7 @@ internal static class LobbySession
             client.LobbyNotification += Notification;
             client.OnDisconnected += Disconnected;
             try { form.ShowDialog(owner); }
-            finally { client.LobbyNotification -= Notification; client.OnDisconnected -= Disconnected; }
+            finally { client.LobbyNotification -= Notification; client.OnDisconnected -= Disconnected; RestoreLauncher(); }
         }
         finally
         {

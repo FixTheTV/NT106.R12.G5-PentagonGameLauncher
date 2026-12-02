@@ -1,6 +1,6 @@
-using BCrypt.Net;  //thư viện để băm mật khẩu 1 chiều(HashPassword khi tạo, Verify khi đối chiếu)
+﻿using BCrypt.Net;  //thư viện để băm mật khẩu 1 chiều(HashPassword khi tạo, Verify khi đối chiếu)
 using PentagonLauncher.Shared.Interfaces;
-using PentagonLauncher.Shared.Models.Authentication;//de lấy được file LoginResult.cs va file Longin Result.cs bên .Shared.Models.authentcation , để bổ sung 2 hàm overload (hàm cùng tên nhưng nhận model ) 
+using PentagonLauncher.Shared.Models.Authentication;//de lấy được file LoginResult.cs va file Longin Result.cs bên .Shared.Models.authentcation , để bổ sung 2 hàm overload (hàm cùng tên nhưng nhận model )
 using System;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace PentagonLauncher.Backend.Services;
 
-public class AuthService: IBackendAuthService
+public class AuthService : IBackendAuthService
 {
     public async Task<bool> IsVerifiedCodeAsync(string email, byte purpose, string code) =>
         await _db.GetValidOtpIdAsync(email, (OTP.OtpPurpose)purpose, code) is not null;
@@ -77,7 +77,7 @@ public class AuthService: IBackendAuthService
         return (true, "Đăng ký tài khoản thành công.");
     }
 
-    //hàm overload(hàm cùng tên-RegisterAsync nhưng nhận Model): Cùng gọi hàm RegisterAsync, nhưng ko truyền vào 3 biến như ở bên trên, mà truyền vào đối tượng kiểu LoginRequest, thì nó sẽ chạy  hàm này, chứu ko phải hàm trên 
+    //hàm overload(hàm cùng tên-RegisterAsync nhưng nhận Model): Cùng gọi hàm RegisterAsync, nhưng ko truyền vào 3 biến như ở bên trên, mà truyền vào đối tượng kiểu LoginRequest, thì nó sẽ chạy  hàm này, chứu ko phải hàm trên
     public async Task<RegisterResult> RegisterAsync(RegisterRequest request)
     {
         var res = await RegisterAsync(request.Username, request.Email, request.Password);
@@ -136,23 +136,41 @@ public class AuthService: IBackendAuthService
     // Task: Xây dựng chức năng yêu cầu đặt lại mật khẩu & Gửi mã xác nhận
     public async Task<(bool Success, string Message)> RequestPasswordResetAsync(string email)
     {
-        email = email.Trim().ToLower();
+        // email = email.Trim().ToLower();
 
-        int? userId = await _db.GetUserIdByEmailAsync(email);
+        //  int? userId = await _db.GetUserIdByEmailAsync(email);
 
-        if (userId == null)
+        // if (userId == null)
+        // {
+        //     return (false, "Email này không tồn tại trong hệ thống.");
+        // }
+        // else
+        // {
+        //    var result = await _otpService.CreatePasswordResetOTP(email, OTP.OtpPurpose.PasswordReset);/
+
+        // }
+
+
+
+        // return (true, "Yêu cầu thành công");
+
+        email = email.Trim().ToLowerInvariant();
+        int? usedId = await _db.GetUserIdByEmailAsync(email);
+        if (usedId == null)
         {
-            return (false, "Email này không tồn tại trong hệ thống.");
+            return (false, "Email này không tồn tại trên hệ thống.");
         }
-        else
+        try
         {
-            var result = await _otpService.CreatePasswordResetOTP(email, OTP.OtpPurpose.PasswordReset);
-
+            await _otpService.CreatePasswordResetOTP(email, OTP.OtpPurpose.PasswordReset);
+            return (true, "Yêu cầu gửi mã đã được tiếp nhận. Vui lòng kiểm tra trong mail(kể cả spam).");
         }
-            
-
-
-        return (true, "Yêu cầu thành công");
+        catch (Exception ex)
+        {
+            //Không ghi OTP, mật khẩu hoặc cấu hình SMTP vào log.
+            Console.WriteLine($"[OTP] không thể xử lý yêu cầu đặt lại mật khẩu. {ex.GetType().Name}");
+            return (false, "Không gửi được email, hãy thử lại.");
+        }
     }
     // Hàm overload RequestPasswordResetAsync: Nhận Model ForgotPasswordRequest
     public async Task<ForgotPasswordResult> RequestPasswordResetAsync(ForgotPasswordRequest request)
@@ -204,7 +222,7 @@ public class AuthService: IBackendAuthService
     public async Task<OtpResult> VerifyRegisterOTP(string email, string otpCode, OTP.OtpPurpose purpose)
     {
         if (purpose != OTP.OtpPurpose.Registration) return new OtpResult { Success = false };
-        var otpID = await _db.GetValidOtpIdAsync(email,purpose,otpCode);
+        var otpID = await _db.GetValidOtpIdAsync(email, purpose, otpCode);
 
         if (otpID != null)
         {
@@ -253,5 +271,5 @@ public class AuthService: IBackendAuthService
 
 
 //Băm mật khẩu một chiều bằng thư viện chuẩn BCrypt.Net (HashPassword khi tạo, Verify khi đối chiếu).
-//Kiểm tra chặt chẽ độ dài, định dạng regex tên người dùng (^[a-zA-Z0-9_]{3,20}$) và email hợp lệ.   
+//Kiểm tra chặt chẽ độ dài, định dạng regex tên người dùng (^[a-zA-Z0-9_]{3,20}$) và email hợp lệ.
 //Luồng OTP: sinh ngẫu nhiên 6 chữ số, quy định thời hạn hiệu lực đúng 5 phút (DateTime.UtcNow.AddMinutes(5)) và in ra console rõ ràng để phục vụ demo.

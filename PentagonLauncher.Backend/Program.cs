@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -24,6 +24,15 @@ namespace PentagonLauncher.Backend
         private static async Task RunAsync()
         {
             EnvironmentFile.Load();
+            // Đọc cấu hình SMTP
+            string smtpHost = EnvironmentSettings.GetRequiredValue("SMTP_HOST");
+            int smtpPort = EnvironmentSettings.GetRequiredPort("SMTP_PORT");
+            string smtpUsername = EnvironmentSettings.GetRequiredValue("SMTP_USERNAME");
+            string smtpPassword = EnvironmentSettings.GetRequiredValue("SMTP_PASSWORD");
+            string smtpFromEmail = EnvironmentSettings.GetRequiredValue("SMTP_FROM_EMAIL");
+            // Tạo dịch vụ gửi email
+            IEmailSender emailSender = new SmtpEmailSender(smtpHost, smtpPort, smtpUsername, smtpPassword, smtpFromEmail);
+
             int port = EnvironmentSettings.GetPort("SERVER_PORT", 12345);
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.WriteLine($"[*] BACKEND SERVER KHỞI ĐỘNG TRÊN CỔNG: {port}");
@@ -31,7 +40,8 @@ namespace PentagonLauncher.Backend
 
             // Khởi tạo các Service bên Long
             var databaseService = new DatabaseService(EnvironmentSettings.GetDatabaseConnectionString());
-            var otpService = new OTPService(databaseService);
+            //var otpService = new OTPService(databaseService);
+            var otpService = new OTPService(databaseService, emailSender);
             var authService = new AuthService(databaseService, otpService);
 
 

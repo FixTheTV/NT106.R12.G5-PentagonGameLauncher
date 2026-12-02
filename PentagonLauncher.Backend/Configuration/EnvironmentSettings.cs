@@ -1,4 +1,4 @@
-using MySqlConnector;
+﻿using MySqlConnector;
 
 namespace PentagonLauncher.Backend.Configuration;
 
@@ -30,4 +30,26 @@ internal static class EnvironmentSettings
         string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(key))
             ? defaultValue
             : Environment.GetEnvironmentVariable(key)!;
+
+
+    public static string GetRequiredValue(string key)
+    {
+        string? value = Environment.GetEnvironmentVariable(key);
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException($"Thiếu cấu hình bắt buộc :{key}.");
+        }
+        return value.Trim();
+    }
+
+    public static int GetRequiredPort(string key)
+    {
+        string value = GetRequiredValue(key);
+        if (!int.TryParse(value, out int port) || port < 1 || port > 65535)
+        {
+            throw new InvalidOperationException($"Cấu hình {key} phải là số từ 1 đến 65535.");
+        }
+
+        return port;
+    }
 }
