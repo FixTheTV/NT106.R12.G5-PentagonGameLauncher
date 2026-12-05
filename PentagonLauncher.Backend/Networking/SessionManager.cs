@@ -17,23 +17,19 @@ namespace PentagonLauncher.Backend.Networking
             ConnectedPeers.TryAdd(peer.ConnectionId, peer);
         }
 
-        // Khi đăng nhập thành công (result.Success == true)
-        public void AuthenticatePeer(ClientPeer peer, int userId, string username)
+        // Claim the account and update the peer together so concurrent logins cannot both succeed.
+        public bool TryAuthenticatePeer(ClientPeer peer, int userId, string username)
         {
             lock (_sessionLock)
             {
-            if (peer.UserId.HasValue && peer.UserId.Value != userId) LogoutPeer(peer);
-            // Ngắt kết nối phiên cũ nếu tài khoản này đang đăng nhập ở máy khác
-            if (ActiveClients.TryRemove(userId, out var oldPeer))
-            {
-                if (!ReferenceEquals(oldPeer, peer)) oldPeer.Disconnect();
-            }
+                if (peer.State != ClientState.Connected || peer.UserId.HasValue ||
+                    !ActiveClients.TryAdd(userId, peer))
+                    return false;
 
-            peer.UserId = userId;
-            peer.Username = username;
-            peer.State = ClientState.Authenticated;
-
-            ActiveClients[userId] = peer;
+                peer.UserId = userId;
+                peer.Username = username;
+                peer.State = ClientState.Authenticated;
+                return true;
             }
         }
 
@@ -42,26 +38,22 @@ namespace PentagonLauncher.Backend.Networking
         {
             lock (_sessionLock)
             {
-            if (peer.UserId.HasValue)
-            {
-                // Remove only this connection; cleanup of an old peer must not remove its replacement.
-                ((ICollection<KeyValuePair<int, ClientPeer>>)ActiveClients)
-                    .Remove(new KeyValuePair<int, ClientPeer>(peer.UserId.Value, peer));
-            }
+                if (peer.UserId is int userId)
+                    ActiveClients.TryRemove(new KeyValuePair<int, ClientPeer>(userId, peer));
 
-            peer.UserId = null;
-            peer.OtpPermissions.Clear();
-            peer.Username = null;
-            peer.State = ClientState.Connected;
+                peer.UserId = null;
+                peer.OtpPermissions.Clear();
+                peer.Username = null;
+                if (peer.State != ClientState.Disconnected) peer.State = ClientState.Connected;
             }
         }
 
         // Khi người dùng mất kết nối hoàn toàn
         public void RemoveDisconnectedPeer(ClientPeer peer)
         {
+            peer.Disconnect();
             LogoutPeer(peer);
             ConnectedPeers.TryRemove(peer.ConnectionId, out _);
-            peer.Disconnect();
         }
     }
 }

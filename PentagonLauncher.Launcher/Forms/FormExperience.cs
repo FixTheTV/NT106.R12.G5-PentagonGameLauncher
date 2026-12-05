@@ -3,8 +3,11 @@ namespace PentagonLauncher.Launcher.Forms;
 // Shared behavior for the fixed-layout designer screens.
 internal static class FormExperience
 {
+    private static readonly Lazy<Icon?> AppIcon = new(() => Icon.ExtractAssociatedIcon(Application.ExecutablePath));
+
     public static void Apply(Form form)
     {
+        if (AppIcon.Value is { } icon) form.Icon = icon;
         Configure(form);
         form.Load += (_, _) =>
         {

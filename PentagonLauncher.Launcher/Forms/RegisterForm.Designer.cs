@@ -9,9 +9,7 @@ namespace PentagonLauncher.Launcher.Forms;
 public partial class RegisterForm
 {
     private System.ComponentModel.IContainer components = null;
-    private PentagonLauncher.Launcher.Controls.CaroLogo logoBrand;
     private Label brandName;
-    private Label brandSub;
     private PentagonLauncher.Launcher.Controls.GlassPanel cardMain;
     private Label lblStep;
     private Label lblTitle;
@@ -57,9 +55,7 @@ public partial class RegisterForm
 
     private void InitializeComponent()
     {
-        this.logoBrand = new PentagonLauncher.Launcher.Controls.CaroLogo();
         this.brandName = new Label();
-        this.brandSub = new Label();
         this.cardMain = new PentagonLauncher.Launcher.Controls.GlassPanel();
         this.lblStep = new Label();
         this.lblTitle = new Label();
@@ -104,44 +100,18 @@ public partial class RegisterForm
         this.boxConfirm.SuspendLayout();
         this.SuspendLayout();
         //
-        // logoBrand
-        //
-        this.logoBrand.BackColor = Color.Transparent;
-        this.logoBrand.GridColor = Color.FromArgb(103, 109, 206);
-        this.logoBrand.Location = new Point(198, 18);
-        this.logoBrand.Margin = new Padding(4, 4, 4, 4);
-        this.logoBrand.MinimumSize = new Size(35, 35);
-        this.logoBrand.Name = "logoBrand";
-        this.logoBrand.OColor = Color.FromArgb(245, 128, 222);
-        this.logoBrand.Size = new Size(70, 70);
-        this.logoBrand.TabIndex = 0;
-        this.logoBrand.XColor = Color.FromArgb(50, 214, 255);
-        //
         // brandName
         //
         this.brandName.BackColor = Color.Transparent;
         this.brandName.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
         this.brandName.ForeColor = Color.FromArgb(246, 244, 255);
-        this.brandName.Location = new Point(289, 20);
+        this.brandName.Location = new Point(24, 21);
         this.brandName.Margin = new Padding(4, 0, 4, 0);
         this.brandName.Name = "brandName";
-        this.brandName.Size = new Size(460, 40);
+        this.brandName.Size = new Size(902, 62);
         this.brandName.TabIndex = 1;
         this.brandName.Text = "Pentagon";
-        this.brandName.TextAlign = ContentAlignment.MiddleLeft;
-        //
-        // brandSub
-        //
-        this.brandSub.BackColor = Color.Transparent;
-        this.brandSub.Font = new Font("Segoe UI", 9.5F);
-        this.brandSub.ForeColor = Color.FromArgb(170, 168, 205);
-        this.brandSub.Location = new Point(290, 61);
-        this.brandSub.Margin = new Padding(4, 0, 4, 0);
-        this.brandSub.Name = "brandSub";
-        this.brandSub.Size = new Size(485, 28);
-        this.brandSub.TabIndex = 2;
-        this.brandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
-        this.brandSub.TextAlign = ContentAlignment.MiddleLeft;
+        this.brandName.TextAlign = ContentAlignment.MiddleCenter;
         //
         // cardMain
         //
@@ -690,9 +660,7 @@ public partial class RegisterForm
         AutoScroll = true;
         this.BackColor = Color.FromArgb(16, 16, 44);
         this.ClientSize = new Size(950, 951);
-        this.Controls.Add(this.logoBrand);
         this.Controls.Add(this.brandName);
-        this.Controls.Add(this.brandSub);
         this.Controls.Add(this.cardMain);
         this.FormBorderStyle = FormBorderStyle.FixedSingle;
         Margin = new Padding(4, 4, 4, 4);

@@ -11,9 +11,7 @@ namespace PentagonLauncher.Launcher.Forms
     public partial class LauncherForm
     {
         private System.ComponentModel.IContainer components = null;
-        private PentagonLauncher.Launcher.Controls.CaroLogo logoBrand;
         private Label lblBrand;
-        private Label lblBrandSub;
         private PentagonLauncher.Launcher.Controls.GlassPanel profileChip;
         private Label lblProfileDot;
         private Label lblProfileCaption;
@@ -51,9 +49,7 @@ namespace PentagonLauncher.Launcher.Forms
 
         private void InitializeComponent()
         {
-            this.logoBrand = new PentagonLauncher.Launcher.Controls.CaroLogo();
             this.lblBrand = new Label();
-            this.lblBrandSub = new Label();
             this.profileChip = new PentagonLauncher.Launcher.Controls.GlassPanel();
             this.lblProfileDot = new Label();
             this.lblProfileCaption = new Label();
@@ -88,41 +84,17 @@ namespace PentagonLauncher.Launcher.Forms
             this.roomPanel.SuspendLayout();
             this.SuspendLayout();
             //
-            // logoBrand
-            //
-            this.logoBrand.BackColor = Color.Transparent;
-            this.logoBrand.GridColor = Color.FromArgb(103, 109, 206);
-            this.logoBrand.Location = new Point(31, 19);
-            this.logoBrand.MinimumSize = new Size(28, 28);
-            this.logoBrand.Name = "logoBrand";
-            this.logoBrand.OColor = Color.FromArgb(245, 128, 222);
-            this.logoBrand.Size = new Size(72, 72);
-            this.logoBrand.TabIndex = 0;
-            this.logoBrand.XColor = Color.FromArgb(50, 214, 255);
-            //
             // lblBrand
             //
             this.lblBrand.BackColor = Color.Transparent;
             this.lblBrand.Font = new Font("Segoe UI", 27F, FontStyle.Bold);
             this.lblBrand.ForeColor = Color.FromArgb(246, 244, 255);
-            this.lblBrand.Location = new Point(116, 13);
+            this.lblBrand.Location = new Point(34, 25);
             this.lblBrand.Name = "lblBrand";
             this.lblBrand.Size = new Size(420, 58);
             this.lblBrand.TabIndex = 1;
             this.lblBrand.Text = "Pentagon";
             this.lblBrand.TextAlign = ContentAlignment.MiddleLeft;
-            //
-            // lblBrandSub
-            //
-            this.lblBrandSub.BackColor = Color.Transparent;
-            this.lblBrandSub.Font = new Font("Segoe UI", 10F);
-            this.lblBrandSub.ForeColor = Color.FromArgb(170, 168, 205);
-            this.lblBrandSub.Location = new Point(116, 74);
-            this.lblBrandSub.Name = "lblBrandSub";
-            this.lblBrandSub.Size = new Size(470, 28);
-            this.lblBrandSub.TabIndex = 2;
-            this.lblBrandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
-            this.lblBrandSub.TextAlign = ContentAlignment.MiddleLeft;
             //
             // profileChip
             //
@@ -463,9 +435,7 @@ namespace PentagonLauncher.Launcher.Forms
             this.AutoScaleMode = AutoScaleMode.Dpi;
             this.BackColor = Color.FromArgb(16, 16, 44);
             this.ClientSize = new Size(1120, 690);
-            this.Controls.Add(this.logoBrand);
             this.Controls.Add(this.lblBrand);
-            this.Controls.Add(this.lblBrandSub);
             this.Controls.Add(this.profileChip);
             this.Controls.Add(this.lblGreeting);
             this.Controls.Add(this.lblTopSub);

@@ -1,12 +1,23 @@
+using PentagonLauncher.Shared.Models.Lobby;
 using PentagonLauncher.Shared.Models;
 namespace PentagonLauncher.Shared.Protocol.Serializers;
 public static class LeaderboardSerializer
 {
-    public static byte[] CreateRequest() => new PacketWriter().Build(Opcode.C2S_LeaderboardRequest);
-    public static void ReadRequest(Packet packet)
+    public static byte[] CreateRequest(GameId game)
+    {
+        var writer = new PacketWriter();
+        if (game != GameId.TicTacToe) writer.WriteByte((byte)game);
+        return writer.Build(Opcode.C2S_LeaderboardRequest);
+    }
+    public static GameId ReadRequest(Packet packet)
     {
         PacketGuard.EnsureOpcode(packet, Opcode.C2S_LeaderboardRequest);
-        PacketGuard.EnsureEmptyPayload(packet);
+        return packet.Payload switch
+        {
+            [] or [0] => GameId.TicTacToe,
+            [1] => GameId.CrossFire,
+            _ => throw new ProtocolException("Game không hợp lệ.")
+        };
     }
     public static byte[] CreateResponse(IReadOnlyList<LeaderboardEntry> entries)
     {

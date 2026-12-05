@@ -43,7 +43,7 @@ namespace PentagonLauncher.Launcher.Forms {
             }
             catch (Exception ex)
             {
-                lblStatus.Text = $"Xảy ra lỗi khi kết nối {ex.Message}";
+                lblStatus.Text = ex is InvalidOperationException ? ex.Message : "Không kết nối được máy chủ. Vui lòng thử lại.";
                 SetBusy(false);
                 return;
             }

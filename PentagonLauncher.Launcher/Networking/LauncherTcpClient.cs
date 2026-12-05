@@ -1,7 +1,6 @@
 using PentagonLauncher.Shared.Models.Authentication;
 using PentagonLauncher.Shared.Protocol;
 using PentagonLauncher.Shared.Protocol.Serializers;
-using PentagonLauncher.Shared.Configuration;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -53,9 +52,12 @@ namespace PentagonLauncher.Launcher.Networking
             _cts?.Dispose();
             _cts = null;
 
-            EnvironmentFile.Load();
-            host ??= Environment.GetEnvironmentVariable("SERVER_HOST") ?? "127.0.0.1";
-            port ??= EnvironmentFile.GetPort("SERVER_PORT", 12345);
+            if (host is null || port is null)
+            {
+                var settings = LauncherConnectionSettings.Load();
+                host ??= settings.ServerHost!;
+                port ??= settings.ServerPort;
+            }
 
             try
             {

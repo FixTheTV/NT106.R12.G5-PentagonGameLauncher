@@ -9,12 +9,9 @@ namespace PentagonLauncher.Launcher.Forms;
 public partial class AccountForm
 {
     private System.ComponentModel.IContainer components = null;
-    private PentagonLauncher.Launcher.Controls.CaroLogo logoBrand;
     private Label brandName;
-    private Label brandSub;
     private PentagonLauncher.Launcher.Controls.GlassPanel cardMain;
     private Label lblTitle;
-    private PentagonLauncher.Launcher.Controls.CaroLogo logoAvatar;
     private Label lblWelcome;
     private Label lblUsername;
     private PentagonLauncher.Launcher.Controls.GlassPanel divider;
@@ -34,12 +31,9 @@ public partial class AccountForm
 
     private void InitializeComponent()
     {
-        logoBrand = new CaroLogo();
         brandName = new Label();
-        brandSub = new Label();
         cardMain = new GlassPanel();
         lblTitle = new Label();
-        logoAvatar = new CaroLogo();
         lblWelcome = new Label();
         lblUsername = new Label();
         divider = new GlassPanel();
@@ -54,48 +48,23 @@ public partial class AccountForm
         infoPanel.SuspendLayout();
         SuspendLayout();
         //
-        // logoBrand
-        //
-        logoBrand.BackColor = Color.Transparent;
-        logoBrand.GridColor = Color.FromArgb(103, 109, 206);
-        logoBrand.Location = new Point(151, 22);
-        logoBrand.MinimumSize = new Size(28, 28);
-        logoBrand.Name = "logoBrand";
-        logoBrand.OColor = Color.FromArgb(245, 128, 222);
-        logoBrand.Size = new Size(68, 68);
-        logoBrand.TabIndex = 0;
-        logoBrand.XColor = Color.FromArgb(50, 214, 255);
-        //
         // brandName
         //
         brandName.BackColor = Color.Transparent;
         brandName.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
         brandName.ForeColor = Color.FromArgb(246, 244, 255);
-        brandName.Location = new Point(230, 13);
+        brandName.Location = new Point(24, 21);
         brandName.Name = "brandName";
-        brandName.Size = new Size(365, 54);
+        brandName.Size = new Size(712, 62);
         brandName.TabIndex = 1;
         brandName.Text = "Pentagon";
-        brandName.TextAlign = ContentAlignment.MiddleLeft;
-        //
-        // brandSub
-        //
-        brandSub.BackColor = Color.Transparent;
-        brandSub.Font = new Font("Segoe UI", 10F);
-        brandSub.ForeColor = Color.FromArgb(170, 168, 205);
-        brandSub.Location = new Point(239, 67);
-        brandSub.Name = "brandSub";
-        brandSub.Size = new Size(420, 23);
-        brandSub.TabIndex = 2;
-        brandSub.Text = "Kết nối bạn bè • Cùng nhau chơi";
-        brandSub.TextAlign = ContentAlignment.MiddleLeft;
+        brandName.TextAlign = ContentAlignment.MiddleCenter;
         //
         // cardMain
         //
         cardMain.BackColor = Color.FromArgb(27, 27, 66);
         cardMain.BorderColor = Color.FromArgb(101, 87, 173);
         cardMain.Controls.Add(lblTitle);
-        cardMain.Controls.Add(logoAvatar);
         cardMain.Controls.Add(lblWelcome);
         cardMain.Controls.Add(lblUsername);
         cardMain.Controls.Add(divider);
@@ -121,26 +90,14 @@ public partial class AccountForm
         lblTitle.Text = "Thông tin tài khoản";
         lblTitle.TextAlign = ContentAlignment.MiddleLeft;
         //
-        // logoAvatar
-        //
-        logoAvatar.BackColor = Color.Transparent;
-        logoAvatar.GridColor = Color.FromArgb(103, 109, 206);
-        logoAvatar.Location = new Point(35, 87);
-        logoAvatar.MinimumSize = new Size(28, 28);
-        logoAvatar.Name = "logoAvatar";
-        logoAvatar.OColor = Color.FromArgb(245, 128, 222);
-        logoAvatar.Size = new Size(92, 92);
-        logoAvatar.TabIndex = 1;
-        logoAvatar.XColor = Color.FromArgb(50, 214, 255);
-        //
         // lblWelcome
         //
         lblWelcome.BackColor = Color.Transparent;
         lblWelcome.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         lblWelcome.ForeColor = Color.FromArgb(64, 217, 255);
-        lblWelcome.Location = new Point(150, 98);
+        lblWelcome.Location = new Point(35, 98);
         lblWelcome.Name = "lblWelcome";
-        lblWelcome.Size = new Size(308, 23);
+        lblWelcome.Size = new Size(430, 23);
         lblWelcome.TabIndex = 2;
         lblWelcome.Text = "NGƯỜI CHƠI PENTAGON";
         lblWelcome.TextAlign = ContentAlignment.MiddleLeft;
@@ -150,9 +107,9 @@ public partial class AccountForm
         lblUsername.BackColor = Color.Transparent;
         lblUsername.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
         lblUsername.ForeColor = Color.FromArgb(246, 244, 255);
-        lblUsername.Location = new Point(149, 125);
+        lblUsername.Location = new Point(35, 125);
         lblUsername.Name = "lblUsername";
-        lblUsername.Size = new Size(306, 48);
+        lblUsername.Size = new Size(430, 48);
         lblUsername.TabIndex = 3;
         lblUsername.Text = "—";
         lblUsername.TextAlign = ContentAlignment.MiddleLeft;
@@ -270,9 +227,7 @@ public partial class AccountForm
         AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.FromArgb(16, 16, 44);
         ClientSize = new Size(760, 594);
-        Controls.Add(logoBrand);
         Controls.Add(brandName);
-        Controls.Add(brandSub);
         Controls.Add(cardMain);
         Font = new Font("Segoe UI", 10F);
         FormBorderStyle = FormBorderStyle.FixedSingle;

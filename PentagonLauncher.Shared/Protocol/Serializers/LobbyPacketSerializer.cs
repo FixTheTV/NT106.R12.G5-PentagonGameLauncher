@@ -8,18 +8,33 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
 
     public static class LobbyPacketSerializer
     {
-        public static byte[] CreateQuickPlayRequest() => new PacketWriter().Build(Opcode.C2S_QuickPlayRequest);
-        public static void ReadQuickPlayRequest(Packet packet)
+        public static byte[] CreateQuickPlayRequest(GameId game = GameId.TicTacToe) => GameRequest(Opcode.C2S_QuickPlayRequest, game);
+        public static byte[] CreateCreateRequest(GameId game = GameId.TicTacToe) => GameRequest(Opcode.C2S_CreateLobbyRequest, game);
+        private static byte[] GameRequest(Opcode opcode, GameId game)
         {
-            PacketGuard.EnsureOpcode(packet, Opcode.C2S_QuickPlayRequest);
-            PacketGuard.EnsureEmptyPayload(packet);
+            var writer = new PacketWriter();
+            if (game != GameId.TicTacToe) writer.WriteByte((byte)game);
+            return writer.Build(opcode);
         }
-        public static byte[] CreateCreateRequest() => new PacketWriter().Build(Opcode.C2S_CreateLobbyRequest);
-        public static void ReadCreateRequest(Packet packet) { PacketGuard.EnsureOpcode(packet, Opcode.C2S_CreateLobbyRequest); PacketGuard.EnsureEmptyPayload(packet); }
+        private static GameId ReadGame(byte value) => value switch
+        {
+            0 => GameId.TicTacToe, 1 => GameId.CrossFire,
+            _ => throw new ProtocolException("Unknown game.")
+        };
+        public static GameId ReadGameRequest(Packet packet, Opcode opcode)
+        {
+            PacketGuard.EnsureOpcode(packet, opcode);
+            return packet.Payload.Length switch
+            {
+                0 => GameId.TicTacToe, 1 => ReadGame(packet.Payload[0]),
+                _ => throw new ProtocolException("Invalid game selection.")
+            };
+        }
         public static byte[] CreateGameReady(GameLaunchInfo info)
         {
             var w = new PacketWriter(); w.WriteInt32(info.LobbyId); w.WriteString(info.MatchId);
             w.WriteString(info.Host); w.WriteInt32(info.Port); w.WriteString(info.Ticket);
+            if (info.Game != GameId.TicTacToe) w.WriteByte((byte)info.Game);
             return w.Build(Opcode.S2C_GameReady);
         }
         public static GameLaunchInfo ReadGameReady(Packet packet)
@@ -27,6 +42,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
             PacketGuard.EnsureOpcode(packet, Opcode.S2C_GameReady);
             var r = new PacketReader(packet.Payload);
             var info = new GameLaunchInfo(r.ReadInt32(), r.ReadString(64), r.ReadString(255), r.ReadInt32(), r.ReadString(128));
+            if (r.RemainingBytes > 0) info = info with { Game = ReadGame(r.ReadByte()) };
             r.EnsureFullyRead();
             return info;
         }
@@ -70,6 +86,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
             writer.WriteInt32(response.PlayerCount);
             writer.WriteString(response.Message);
             writer.WriteByte(response.LocalSlot);
+            if (response.Game != GameId.TicTacToe) writer.WriteByte((byte)response.Game);
 
             return writer.Build(Opcode.S2C_JoinLobbyResponse);
         }
@@ -87,6 +104,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
             string message = reader.ReadString(
                 PacketConstants.MaximumMessageByteLength);
             byte localSlot = reader.ReadByte();
+            var game = reader.RemainingBytes == 0 ? GameId.TicTacToe : ReadGame(reader.ReadByte());
 
             reader.EnsureFullyRead();
 
@@ -96,6 +114,7 @@ namespace PentagonLauncher.Shared.Protocol.Serializers
                 LobbyId = lobbyId,
                 PlayerCount = playerCount,
                 Message = message,
+                Game = game,
                 LocalSlot = localSlot
             };
         }

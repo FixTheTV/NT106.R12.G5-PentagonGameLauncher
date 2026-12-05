@@ -9,8 +9,15 @@ using PentagonLauncher.Shared.Protocol.Serializers;
 
 namespace PentagonLauncher.Backend.Services;
 
-public sealed class GameSessionService(string connectionString)
+public sealed class GameSessionService(string connectionString, string publicHost = "127.0.0.1", int publicPort = 7777, GameId game = GameId.TicTacToe)
 {
+    private int ControlPort => game == GameId.CrossFire ? 12347 : 12346;
+    private readonly string gamePublicHost = !string.IsNullOrWhiteSpace(publicHost) &&
+        !publicHost.Contains("://", StringComparison.Ordinal) &&
+        !publicHost.Contains(':') && publicHost.Length <= 255
+            ? publicHost : throw new ArgumentException("Địa chỉ game public không hợp lệ.", nameof(publicHost));
+    private readonly int gamePublicPort = publicPort is > 0 and <= 65535
+        ? publicPort : throw new ArgumentOutOfRangeException(nameof(publicPort));
     private readonly SemaphoreSlim gate = new(1);
     private TcpClient? server;
     private sealed record Match(int Room, int User1, int User2)
@@ -32,9 +39,9 @@ public sealed class GameSessionService(string connectionString)
     public async Task RunAsync()
     {
         // Dedicated server runs on this machine; its control channel is local only.
-        var listener = new TcpListener(IPAddress.Loopback, 12346);
+        var listener = new TcpListener(IPAddress.Loopback, ControlPort);
         listener.Start();
-        Console.WriteLine("[Game] Chờ TicTacToeServer tại 127.0.0.1:12346.");
+        Console.WriteLine($"[Game] {game} control: 127.0.0.1:{ControlPort}");
         while (true)
         {
             var peer = await listener.AcceptTcpClientAsync();
@@ -55,15 +62,15 @@ public sealed class GameSessionService(string connectionString)
         await gate.WaitAsync();
         try
         {
-            if (server == null) throw new InvalidOperationException("Chưa có TicTacToeServer kết nối tới backend trên máy này (TCP 12346).");
+            if (server == null) throw new InvalidOperationException($"{game} server offline (TCP {ControlPort}).");
             if (matches.Values.Any(m => m.Room == lobby)) throw new InvalidOperationException("Phòng đang có phiên chơi.");
             if (matches.Count >= 32) throw new InvalidOperationException("Game server đã đủ 32 trận.");
             var session = new Match(lobby, first, second);
             matches.Add(match, session);
-            // Launcher uses the address of its existing backend connection.
-            var host = "";
-            var port = 7777;
-            infos = [new(lobby, match, host, port, Convert.ToHexString(RandomNumberGenerator.GetBytes(32))), new(lobby, match, host, port, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))];
+            // Clients connect through the public UDP tunnel; the control channel stays local.
+            var host = gamePublicHost;
+            var port = gamePublicPort;
+            infos = [new(lobby, match, host, port, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), game), new(lobby, match, host, port, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)), game)];
             confirmation = session.Prepared.Task;
             await Send(new { type = "prepare", match, tickets = infos.Select(x => x.Ticket).ToArray(), users = new[] {first, second} });
         }
@@ -123,7 +130,7 @@ public sealed class GameSessionService(string connectionString)
                         if (round < 1 || (winner != 0 && winner != session.User1 && winner != session.User2) || kind is not ("Win" or "Draw" or "Aborted")) throw new IOException("Invalid result");
                         try
                         {
-                            await DatabaseService.SaveGameResultAsync(connectionString, match, session.User1, session.User2, round, winner, kind, msg.GetProperty("reason").GetString() ?? "");
+                            await DatabaseService.SaveGameResultAsync(connectionString, match, session.User1, session.User2, round, winner, kind, msg.GetProperty("reason").GetString() ?? "", game);
                             await Send(new { type = "result_ack", match, round });
                         }
                         catch (MySqlException) { Console.Error.WriteLine("Game result pending: database unavailable; server will retry."); }

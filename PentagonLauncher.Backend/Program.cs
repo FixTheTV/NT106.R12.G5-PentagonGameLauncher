@@ -47,9 +47,15 @@ namespace PentagonLauncher.Backend
 
             // Khởi tạo quản lý phiên và bộ xử lý gói tin bên Khôi
             var sessionManager = new SessionManager();
-            var games = new GameSessionService(EnvironmentSettings.GetDatabaseConnectionString());
+            var games = new GameSessionService(
+                EnvironmentSettings.GetDatabaseConnectionString(),
+                "tictactoe.fxtv-backend.playit.plus", 33706);
             _ = games.RunAsync().ContinueWith(task => Console.Error.WriteLine($"[Game] Không mở được kênh điều khiển TCP 12346: {task.Exception?.GetBaseException().Message}"), TaskContinuationOptions.OnlyOnFaulted);
-            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService, games, databaseService);
+            var crossFire = new GameSessionService(EnvironmentSettings.GetDatabaseConnectionString(),
+                Environment.GetEnvironmentVariable("CROSSFIRE_PUBLIC_HOST") ?? "127.0.0.1",
+                EnvironmentSettings.GetPort("CROSSFIRE_PUBLIC_PORT", 7778), PentagonLauncher.Shared.Models.Lobby.GameId.CrossFire);
+            _ = crossFire.RunAsync().ContinueWith(task => Console.Error.WriteLine(task.Exception), TaskContinuationOptions.OnlyOnFaulted);
+            var tcpServer = new LauncherTcpServer(sessionManager, authService, otpService, games, crossFire, databaseService);
 
             // Khôi khởi động TCP Listener lắng nghe kết nối
             TcpListener server = new TcpListener(IPAddress.Any, port);

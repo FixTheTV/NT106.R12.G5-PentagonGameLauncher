@@ -20,9 +20,9 @@ namespace PentagonLauncher.Backend.Networking
 
         private readonly OTPService _otpService;
         private readonly DatabaseService _database;
-        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService, GameSessionService games, DatabaseService database)
+        public LauncherTcpServer(SessionManager sessionManager, AuthService authService, OTPService otpService, GameSessionService games, GameSessionService crossFire, DatabaseService database)
         {
-            _lobbies = new LobbyService(games); games.SessionEnded += _lobbies.EndGame;
+            _lobbies = new LobbyService(games, crossFire); crossFire.SessionEnded += _lobbies.EndGame; games.SessionEnded += _lobbies.EndGame;
             _sessionManager = sessionManager;
             _authService = authService;
             _otpService = otpService;
@@ -41,6 +41,8 @@ namespace PentagonLauncher.Backend.Networking
         public async Task ReceiveLoopAsync(ClientPeer peer, CancellationToken token = default)
         {
             NetworkStream stream = peer.Stream;
+            using var heartbeatStop = CancellationTokenSource.CreateLinkedTokenSource(token);
+            var heartbeat = SendHeartbeatAsync(peer, heartbeatStop.Token);
 
             try
             {
@@ -82,9 +84,28 @@ namespace PentagonLauncher.Backend.Networking
             finally
             {
                 // Xây dựng xử lý mất kết nối người dùng & Ngắt kết nối
+                heartbeatStop.Cancel();
+                await heartbeat;
                 Console.WriteLine($"[Disconnected] Client {peer.ConnectionId} (User: {peer.Username ?? "Unauthenticated"}) đã ngắt kết nối.");
-                await _lobbies.DisconnectAsync(peer);
-                _sessionManager.RemoveDisconnectedPeer(peer);
+                try { await _lobbies.DisconnectAsync(peer); }
+                finally { _sessionManager.RemoveDisconnectedPeer(peer); }
+            }
+        }
+
+        private static async Task SendHeartbeatAsync(ClientPeer peer, CancellationToken stop)
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(15));
+            byte[] ping = ConnectionPacketSerializer.CreatePingPacket();
+            try
+            {
+                while (await timer.WaitForNextTickAsync(stop))
+                    await peer.SendPacketAsync(ping);
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+            catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException or OperationCanceledException or InvalidOperationException)
+            {
+                Console.WriteLine($"[Heartbeat] {peer.ConnectionId}: {ex.GetType().Name}");
+                peer.Disconnect();
             }
         }
 
@@ -96,10 +117,10 @@ namespace PentagonLauncher.Backend.Networking
             switch (packet.Opcode)
             {
                 case Opcode.C2S_LeaderboardRequest:
-                    LeaderboardSerializer.ReadRequest(packet);
+                    var leaderboardGame = LeaderboardSerializer.ReadRequest(packet);
                     if (peer.State != ClientState.Authenticated)
                     { await peer.SendPacketAsync(ErrorPacketSerializer.CreateErrorResponsePacket(false, "Hãy đăng nhập trước.")); break; }
-                    try { await peer.SendPacketAsync(LeaderboardSerializer.CreateResponse(await _database.GetLeaderboardAsync())); }
+                    try { await peer.SendPacketAsync(LeaderboardSerializer.CreateResponse(await _database.GetLeaderboardAsync(leaderboardGame))); }
                     catch (MySqlException) { await peer.SendPacketAsync(ErrorPacketSerializer.CreateErrorResponsePacket(false, "Chưa tải được bảng xếp hạng. Thử lại sau.")); }
                     break;
                 case Opcode.C2S_Pong: // 1000
@@ -110,21 +131,29 @@ namespace PentagonLauncher.Backend.Networking
 
                 case Opcode.C2S_LoginRequest: // 1001
                     {
-                        await _lobbies.DisconnectAsync(peer);
-                        _sessionManager.LogoutPeer(peer);
+                        if (peer.State == ClientState.Authenticated)
+                        {
+                            await peer.SendPacketAsync(AuthPacketSerializer.CreateLoginResultPacket(
+                                new LoginResult { Message = "Hãy đăng xuất khỏi phiên hiện tại trước khi đăng nhập lại." }));
+                            break;
+                        }
+
+                        peer.OtpPermissions.Clear();
                         LoginRequest request = AuthPacketSerializer.ReadLoginRequest(packet);
                         var result = await _authService.LoginAsync(request);
 
+                        if (result.Success && !_sessionManager.TryAuthenticatePeer(peer, result.UserId, result.Username))
+                        {
+                            if (peer.State == ClientState.Disconnected) break;
+                            result = new LoginResult { Message = "Tài khoản đang được sử dụng. Hãy đăng xuất trên thiết bị kia rồi thử lại." };
+                        }
+
                         if (result.Success)
                         {
-                            // Lưu thông tin vào đối tượng phiên & đổi trạng thái sang Authenticated
-                            _sessionManager.AuthenticatePeer(peer, result.UserId, result.Username);
                             Console.WriteLine($"[Auth] Đăng nhập thành công: {result.Username} (ID: {result.UserId})");
                         }
                         else
                         {
-                            // Đăng nhập thất bại: Giữ nguyên State = Connected
-                            peer.State = ClientState.Connected;
                             Console.WriteLine($"[Auth] Đăng nhập thất bại ({request.Username}): {result.Message}");
                         }
 

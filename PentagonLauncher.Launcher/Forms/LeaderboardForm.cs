@@ -1,3 +1,4 @@
+using PentagonLauncher.Shared.Models.Lobby;
 using PentagonLauncher.Launcher.Networking;
 using PentagonLauncher.Launcher.Controls;
 namespace PentagonLauncher.Launcher.Forms;
@@ -7,6 +8,7 @@ public sealed class LeaderboardForm : Form
     private readonly DataGridView grid = new();
     private readonly Label status = new();
     private readonly NeonButton refresh = new();
+    private readonly ComboBox games = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 155 };
     private bool loading;
     private readonly string username;
     public LeaderboardForm(string username = "")
@@ -45,17 +47,23 @@ public sealed class LeaderboardForm : Form
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
         var back = new NeonButton { Text = "Quay lại", Size = new Size(140, 40) }; back.Click += (_, _) => Close();
         refresh.Text = "Làm mới"; refresh.Size = new Size(140, 40); refresh.Click += async (_, _) => await Reload();
-        buttons.Controls.Add(back); buttons.Controls.Add(refresh); layout.Controls.Add(buttons, 0, 4);
+        games.Items.AddRange(["Tic Tac Toe", "CrossFire"]);
+        games.SelectedIndex = 0;
+        games.AccessibleName = "Chọn game để xem bảng xếp hạng";
+        games.SelectedIndexChanged += async (_, _) => await Reload();
+        buttons.Controls.Add(back); buttons.Controls.Add(refresh); buttons.Controls.Add(games); layout.Controls.Add(buttons, 0, 4);
         Controls.Add(layout); CancelButton = back;
         Shown += async (_, _) => await Reload();
     }
     private async Task Reload()
     {
         if (loading) return;
+        grid.Rows.Clear();
+        games.Enabled = false;
         loading = true; refresh.Enabled = false; refresh.Text = "Đang tải..."; status.Text = "Đang tải bảng xếp hạng...";
         try
         {
-            var rows = await LauncherTcpClient.Shared.GetLeaderboardAsync();
+            var rows = await LauncherTcpClient.Shared.GetLeaderboardAsync(games.SelectedIndex == 1 ? GameId.CrossFire : GameId.TicTacToe);
             if (IsDisposed) return;
             grid.Rows.Clear();
             for (int i = 0; i < rows.Count; i++)
@@ -70,12 +78,12 @@ public sealed class LeaderboardForm : Form
                 }
             }
             grid.ClearSelection();
-            status.Text = rows.Count == 0 ? "Chưa có trận thắng/thua nào được ghi nhận." : $"Đang hiển thị {rows.Count}/10 người chơi • Cập nhật lúc {DateTime.Now:HH:mm:ss}";
+            status.Text = rows.Count == 0 ? "Bảng xếp hạng đang trống." : $"Đang hiển thị {rows.Count}/10 người chơi • Cập nhật lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
         {
             if (!IsDisposed) { grid.Rows.Clear(); status.Text = ex is InvalidOperationException ? ex.Message : "Không tải được bảng xếp hạng. Kiểm tra kết nối rồi thử lại."; }
         }
-        finally { loading = false; if (!IsDisposed) { refresh.Enabled = true; refresh.Text = "Làm mới"; } }
+        finally { loading = false; if (!IsDisposed) { games.Enabled = true; refresh.Enabled = true; refresh.Text = "Làm mới"; } }
     }
 }

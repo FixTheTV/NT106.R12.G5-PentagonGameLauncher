@@ -6,9 +6,7 @@ namespace PentagonLauncher.Launcher.Forms;
 
 public partial class LobbyForm
 {
-    private PentagonLauncher.Launcher.Controls.CaroLogo logo;
     private Label brand;
-    private Label subtitle;
     private PentagonLauncher.Launcher.Controls.GlassPanel profile;
     private Label profileName;
     private Panel divider;
@@ -40,14 +38,9 @@ public partial class LobbyForm
     private void InitializeComponent()
     {
         this.SuspendLayout();
-        this.logo = new PentagonLauncher.Launcher.Controls.CaroLogo();
-        this.logo.Name = "logo";
-        this.logo.Location = new Point(34, 24);
-        this.logo.Size = new Size(64, 64);
-        this.Controls.Add(this.logo);
         this.brand = new Label();
         this.brand.Name = "brand";
-        this.brand.Location = new Point(114, 19);
+        this.brand.Location = new Point(34, 33);
         this.brand.Size = new Size(480, 48);
         this.brand.Text = "Pentagon";
         this.brand.ForeColor = Color.FromArgb(246,244,255);
@@ -56,17 +49,6 @@ public partial class LobbyForm
         this.brand.TextAlign = ContentAlignment.MiddleLeft;
         this.brand.AutoEllipsis = true;
         this.Controls.Add(this.brand);
-        this.subtitle = new Label();
-        this.subtitle.Name = "subtitle";
-        this.subtitle.Location = new Point(116, 70);
-        this.subtitle.Size = new Size(480, 26);
-        this.subtitle.Text = "Kết nối bạn bè • Cùng nhau chơi";
-        this.subtitle.ForeColor = Color.FromArgb(170,168,205);
-        this.subtitle.BackColor = Color.Transparent;
-        this.subtitle.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
-        this.subtitle.TextAlign = ContentAlignment.MiddleLeft;
-        this.subtitle.AutoEllipsis = true;
-        this.Controls.Add(this.subtitle);
         this.profile = new PentagonLauncher.Launcher.Controls.GlassPanel();
         this.profile.Name = "profile";
         this.profile.Location = new Point(840, 28);

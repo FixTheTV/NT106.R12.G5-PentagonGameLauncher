@@ -25,6 +25,24 @@ public partial class LobbyForm : Form
         hint.Text = "Giao diện xem trước · chưa kết nối phòng";
     }
 
+    private readonly ComboBox characterPicker = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    public int CharacterId => characterPicker.SelectedIndex + 1;
+
+    public void EnableCharacterSelection()
+    {
+        var caption = new Label { Text = "Nhân vật", AutoSize = true, ForeColor = ForeColor };
+        caption.Location = new Point(wait.Left, players.ClientSize.Height - 38);
+        characterPicker.Items.AddRange(["Nhân vật 1", "Nhân vật 2", "Nhân vật 3"]);
+        characterPicker.SelectedIndex = 1;
+        characterPicker.AccessibleName = caption.Text;
+        characterPicker.SetBounds(caption.Left + TextRenderer.MeasureText(caption.Text, caption.Font).Width + 16,
+            caption.Top - 4, players.ClientSize.Width / 2, characterPicker.PreferredHeight);
+        players.Controls.Add(caption);
+        players.Controls.Add(characterPicker);
+        caption.BringToFront();
+        characterPicker.BringToFront();
+    }
+
     public void SetLocalSlot(int slot)
     {
         if (slot is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(slot));
@@ -73,6 +91,7 @@ public partial class LobbyForm : Form
             labels[i].ForeColor = _ready[i] ? Color.FromArgb(116, 236, 182) : Color.FromArgb(170, 168, 205);
         }
         action.Text = _ready[_localSlot] ? "Hủy sẵn sàng" : "Sẵn sàng";
+        characterPicker.Enabled = !_busy && !_ready[_localSlot];
         action.Enabled = !_busy && _names[_localSlot] is not null;
         wait.Text = _names.Any(n => n is null) ? "Đang chờ người chơi khác tham gia..." : _ready.All(r => r) ? "Cả hai đã sẵn sàng. Đang chuẩn bị trận đấu..." : _ready[_localSlot] ? "Bạn đã sẵn sàng. Đang chờ đối thủ." : "Đã đủ 2 người. Hãy chọn Sẵn sàng để chơi.";
     }
