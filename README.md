@@ -86,10 +86,10 @@ Gửi toàn bộ thư mục publish, gồm file cấu hình và game. Bộ serve
 
 ## Phân công
 
-| Phần | Trách nhiệm |
-| --- | --- |
-| UI | Màn hình và tương tác WinForms |
-| Database | Tài khoản, OTP, kết quả và truy vấn xếp hạng |
-| Connection | Vòng đời TCP, đọc/ghi và phiên kết nối |
-| Packet | Framing, opcode và serializer |
-| Lobby + Game + tích hợp | Phòng, điều phối trận, launcher, hai game và vận hành |
+| Phần | Trách nhiệm |Tên | Mã số sinh viên|
+| --- | --- | ---- | --- |
+| UI | Màn hình và tương tác WinForms |Cao Thanh Hiền|25520522|
+| Database | Tài khoản, OTP, kết quả và truy vấn xếp hạng |Võ Nguyễn Chí Long|25521056|
+| Connection | Vòng đời TCP, đọc/ghi và phiên kết nối |Hồ Minh Khôi|25520892|
+| Packet | Framing, opcode và serializer |Đào Minh Hiếu|25520541|
+| Lobby + Game + tích hợp | Phòng, điều phối trận, launcher, hai game và vận hành |Trần Thanh Quân| 25521508|
