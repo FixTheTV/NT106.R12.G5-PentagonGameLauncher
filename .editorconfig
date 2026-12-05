@@ -1,0 +1,3 @@
+# Keep Vietnamese source text in UTF-8 across editors.
+[*.{cs,csproj,resx,json,config}]
+charset = utf-8
