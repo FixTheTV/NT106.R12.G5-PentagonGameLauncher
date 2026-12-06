@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PentagonLauncher.Launcher.Networking;
 using PentagonLauncher.Shared.Configuration;
 
 namespace PentagonLauncher.Launcher.Services;
@@ -18,6 +19,11 @@ public sealed class GameService : IDisposable
         info.ArgumentList.Add("--");
         info.ArgumentList.Add($"--server-ip={host}");
         info.ArgumentList.Add($"--server-port={port}");
+        if (LanConnectionSettings.Load().GameEndpoint(infoData.Game) is { } lan)
+        {
+            info.ArgumentList.Add($"--lan-server-ip={lan.Host}");
+            info.ArgumentList.Add($"--lan-server-port={lan.Port}");
+        }
         info.ArgumentList.Add($"--match-id={infoData.MatchId}");
         info.ArgumentList.Add($"--join-ticket={infoData.Ticket}");
         info.ArgumentList.Add($"--player-name={playerName}");
