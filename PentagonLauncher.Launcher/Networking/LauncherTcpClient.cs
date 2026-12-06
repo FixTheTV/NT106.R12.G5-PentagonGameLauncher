@@ -51,7 +51,10 @@ namespace PentagonLauncher.Launcher.Networking
             if (_receiveTask is not null) await _receiveTask;
             _cts?.Dispose();
             _cts = null;
+            _tcpClient = null;
+            _stream = null;
 
+            bool useConfiguredFallback = host is null && port is null;
             if (host is null || port is null)
             {
                 var settings = LauncherConnectionSettings.Load();
@@ -59,21 +62,35 @@ namespace PentagonLauncher.Launcher.Networking
                 port ??= settings.ServerPort;
             }
 
+            var socket = await TryConnectAsync(host, port.Value);
+            if (socket is null && useConfiguredFallback &&
+                LanConnectionSettings.Load().BackendEndpoint() is { } lan)
+            {
+                socket = await TryConnectAsync(lan.Host, lan.Port);
+            }
+            if (socket is null) return false;
+
+            _tcpClient = socket;
+            _stream = socket.GetStream();
+            _cts = new CancellationTokenSource();
+            _receiveTask = ReceiveLoopAsync(_cts.Token);
+            return true;
+        }
+
+        private static async Task<TcpClient?> TryConnectAsync(string host, int port)
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var socket = new TcpClient();
             try
             {
-                _tcpClient = new TcpClient();
-                await _tcpClient.ConnectAsync(host, port.Value);
-                _stream = _tcpClient.GetStream();
-                _cts = new CancellationTokenSource();
-
-                // Khởi chạy vòng lặp nhận dữ liệu chạy ngầm bên dưới Client
-                _receiveTask = ReceiveLoopAsync(_cts.Token);
-                return true;
+                await socket.ConnectAsync(host, port, timeout.Token);
+                return socket;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is SocketException or OperationCanceledException or ArgumentException)
             {
-                Console.WriteLine($"[Client Error] Không thể kết nối tới Server: {ex.Message}");
-                return false;
+                socket.Dispose();
+                Debug.WriteLine($"[Client] Không kết nối được {host}:{port}: {ex.Message}");
+                return null;
             }
         }
 
