@@ -11,7 +11,7 @@ Pentagon là launcher Windows cho đồ án **NT106 – Lập trình mạng căn
 - **CrossFire** — Đấu súng top-down 1v1 theo BO5, ba loại súng, chọn nhân vật, dự đoán chuyển động phía client, đối soát với server và nội suy đối thủ.
 - **Bảng xếp hạng** — Top 10 riêng cho từng game. Xếp theo tỷ lệ thắng, sau đó theo thời điểm chơi gần nhất.
 
-## Chơi bằng bản release
+## Chơi bằng bản release, qua Internet
 
 1. Giải nén toàn bộ gói **Windows x64** do nhóm cung cấp.
 2. Giữ `launcher.json`, `lan.json` và thư mục `Games/` cạnh `PentagonLauncher.Launcher.exe`. Trong mỗi thư mục game, giữ cặp `.exe` và `.pck` cạnh nhau.
