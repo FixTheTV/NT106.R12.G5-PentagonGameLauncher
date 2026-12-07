@@ -105,7 +105,7 @@ namespace PentagonLauncher.Backend.Services
             {
                 case OTP.OtpPurpose.Registration:
                     subject = "Pentagon Launcher - xác minh đăng ký  ";
-                    purposeText = "Xác minh địa chỉ email khi đăng ký .";
+                    purposeText = "xác minh địa chỉ email khi đăng ký";
                     break;
                 case OTP.OtpPurpose.PasswordReset:
                     subject = "Pentagon Launcher - Đặt lại mật khẩu ";

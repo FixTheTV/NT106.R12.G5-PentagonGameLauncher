@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using PentagonLauncher.Launcher.Networking;
 using PentagonLauncher.Shared.Interfaces;
 using PentagonLauncher.Shared.Models.Authentication;
-
+using PentagonLauncher.Launcher.Validation;
 namespace PentagonLauncher.Launcher.Forms;
 
 /// <summary>
@@ -46,8 +46,7 @@ public partial class RegisterForm : Form
         UpdateControls();
     }
 
-    private static bool IsValidEmail(string value) =>
-        MailAddress.TryCreate(value, out var parsed) && parsed.Address == value;
+    private static bool IsValidEmail(string value) => EmailAddressValidator.IsValid(value);
 
     private void ShowError(string message)
     {
@@ -104,7 +103,40 @@ public partial class RegisterForm : Form
             txtEmail.Focus();
             return;
         }
+        // Kiẻm tra tên email có nằm trong danh sách gõ nhầm ko
+        string? suggestedEmail = EmailAddressValidator.GetSuggestedEmail(email);
 
+        if (suggestedEmail != null)
+        {
+            DialogResult choice = MessageBox.Show(
+                $"Bạn đã nhập: {email}\n\n" +
+                $"Có phải bạn muốn nhập: {suggestedEmail} không?\n\n" +
+                "Chọn Yes để sửa; No để giữ địa chỉ đã nhập; " +
+                "Cancel để kiểm tra lại.",
+                "Kiểm tra địa chỉ email",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+
+            if (choice == DialogResult.Yes)
+            {
+                // Chỉ sửa ô nhập, chưa gửi OTP.
+                txtEmail.Text = suggestedEmail;
+                txtEmail.Focus();
+                lblOtpStatus.Text =
+                    "Đã sửa email. Vui lòng kiểm tra và bấm Gửi mã lại.";
+
+                return;
+            }
+
+            if (choice != DialogResult.No)
+            {
+                // Cancel hoặc đóng hộp thoại: dừng, không gửi request.
+                txtEmail.Focus();
+                return;
+            }
+
+            // Chọn No: giữ nguyên địa chỉ đã nhập và tiếp tục gửi.
+        }
         _busy = true;
         UpdateControls();
         lblOtpStatus.Text = "Đang gửi mã đến email...";
