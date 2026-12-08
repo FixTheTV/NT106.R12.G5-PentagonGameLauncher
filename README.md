@@ -17,7 +17,7 @@ Pentagon là launcher Windows cho đồ án **NT106 – Lập trình mạng căn
 2. Giữ `launcher.json`, `lan.json` và thư mục `Games/` cạnh `PentagonLauncher.Launcher.exe`. Trong mỗi thư mục game, giữ cặp `.exe` và `.pck` cạnh nhau.
 3. Mở `PentagonLauncher.Launcher.exe`, đăng nhập rồi chọn **Chơi nhanh** hoặc **Phòng chơi**.
 
-Bản release tự chứa .NET và đi kèm hai game client. Máy chơi có thể mở trực tiếp sau khi giải nén. Khi chơi qua Internet, máy host cần chạy backend, dedicated server của game được chọn và tunnel Playit.gg.
+Bản release tự chứa .NET và đi kèm hai game client. Máy chơi có thể mở trực tiếp sau khi giải nén (Nếu server đang bật)
 
 ## Chơi qua LAN
 
