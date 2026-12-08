@@ -38,7 +38,7 @@ namespace PentagonLauncher.Backend.Services
             ArgumentException.ThrowIfNullOrWhiteSpace(body);
 
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("PentagonLaucnher", _fromEmail));
+            message.From.Add(new MailboxAddress("Pentagon Launcher", _fromEmail));
             message.To.Add(MailboxAddress.Parse(recipientEmail));
             message.Subject = subject;
             message.Body = new TextPart("plain")
